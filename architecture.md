@@ -1,0 +1,68 @@
+# Arquitectura de HOLOKAI
+
+## 1. Visión general
+
+HOLOKAI incluye una API REST desarrollada con Python y FastAPI. La API organiza sus endpoints en rutas para gestionar recursos como productos, categorías y eventos.
+
+La aplicación se crea en `API/app/main.py`. Desde ese archivo se registran las rutas y se definen los endpoints generales `/` y `/health`.
+
+## 2. Estructura del backend
+
+```text
+API/
+├── app/
+│   ├── core/        # Configuración general y de seguridad
+│   ├── database/    # Conexión y configuración de la base de datos
+│   ├── models/      # Modelos de datos de SQLAlchemy
+│   ├── routers/     # Endpoints organizados por recurso
+│   ├── schemas/     # Validación de los datos de entrada y respuesta
+│   └── main.py      # Creación de la aplicación y registro de rutas
+├── requirements.txt # Dependencias del backend
+└── run.py           # Inicio del servidor de desarrollo
+```
+
+### Responsabilidad de cada parte
+
+- **`app/main.py`** crea la aplicación FastAPI y registra las rutas disponibles.
+- **`app/routers/`** contiene las operaciones de la API, como consultar, crear, modificar o eliminar recursos.
+- **`app/schemas/`** define la forma y las validaciones de los datos que recibe y devuelve la API.
+- **`app/models/`** contiene modelos de datos definidos con SQLAlchemy.
+- **`app/database/`** configura la conexión y las sesiones de base de datos.
+- **`app/core/`** contiene configuración general, incluida la configuración relacionada con la clave secreta.
+- **`run.py`** inicia el servidor de desarrollo con Uvicorn.
+
+## 3. Recorrido de una petición
+
+1. Un cliente envía una petición HTTP a un endpoint de la API.
+2. FastAPI dirige la petición al endpoint correspondiente, definido en `app/routers/`.
+3. Si la ruta usa un esquema, Pydantic valida los datos de entrada y estructura la respuesta.
+4. La ruta procesa la operación y consulta o modifica el almacenamiento que tenga implementado.
+5. FastAPI devuelve una respuesta HTTP al cliente.
+
+## 4. Rutas de la API
+
+La aplicación registra rutas para productos, categorías y eventos desde `app/main.py`. Cada grupo de endpoints se encuentra en su módulo dentro de `app/routers/`.
+
+Las rutas de la API se agrupan bajo el prefijo `/api/v1`. Los endpoints generales `/` y `/health` se definen directamente en `app/main.py`.
+
+## 5. Almacenamiento de datos actual
+
+El proyecto configura una conexión con MySQL mediante SQLAlchemy y PyMySQL. La configuración de conexión está en `app/database/connection.py`, y utiliza variables de entorno para los datos de conexión.
+
+Actualmente, no todas las rutas utilizan MySQL:
+
+- La ruta de eventos lee y guarda los datos en el archivo `events.json`.
+- Algunas rutas utilizan datos temporales almacenados en memoria.
+- El proyecto también contiene modelos SQLAlchemy y una configuración de conexión con MySQL.
+
+Por este motivo, el almacenamiento actual es mixto. La presencia de modelos y configuración de MySQL no significa que todas las operaciones de la API ya guarden sus datos en esa base de datos.
+
+## 6. Configuración y seguridad
+
+La configuración relacionada con la aplicación y la clave secreta se encuentra en `app/core/config.py`. La clave `SECRET_KEY` debe proporcionarse mediante una variable de entorno. Los secretos y credenciales no deben escribirse directamente en el código ni incluirse en el repositorio.
+
+La conexión a la base de datos también utiliza variables de entorno, cuya configuración se encuentra en `app/database/connection.py`.
+
+## 7. Alcance de esta documentación
+
+Este documento describe la estructura y el comportamiento que se observan actualmente en el código. Las mejoras futuras deben añadirse aquí cuando el equipo las haya acordado, diferenciándolas de las funciones ya implementadas.
