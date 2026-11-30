@@ -8,7 +8,9 @@ from app.routers import (
     orders,
     payments,
     addresses,
-    events
+    events,
+    carts,
+    cart_items
 )
 
 app = FastAPI(
@@ -26,6 +28,8 @@ app.include_router(orders.router, prefix="/api/v1")
 app.include_router(payments.router, prefix="/api/v1")
 app.include_router(addresses.router, prefix="/api/v1")
 app.include_router(events.router, prefix="/api/v1")
+app.include_router(carts.router, prefix="/api/v1")
+app.include_router(cart_items.router, prefix="/api/v1")
 
 
 @app.get("/")
