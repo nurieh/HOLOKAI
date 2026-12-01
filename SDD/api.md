@@ -363,13 +363,13 @@ Ejemplo orientativo de movimiento:
 ```json
 {
   "product_id": 25,
-  "movement_type": "IN",
+  "movement_type": "ENTRY",
   "quantity": 10,
   "reason": "Reposición de unidades"
 }
 ```
 
-**Importante:** los nombres y campos exactos de `stock_movements` deben ajustarse al diccionario de datos y al SQL definitivo. El ejemplo anterior es orientativo y no debe copiarse como contrato definitivo sin comprobar los valores reales de la tabla. El backend debe mantener coherentes el movimiento registrado y `products.stock`.
+El campo `movement_type` admite únicamente los valores definidos en la base de datos: `ENTRY`, `SALE`, `RETURN` y `ADJUSTMENT`. En este ejemplo se utiliza `ENTRY` para representar una reposición de unidades. El backend debe mantener coherentes el movimiento registrado y `products.stock`.
 
 ### 5.11. Eventos, inscripciones y resultados
 
