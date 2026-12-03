@@ -148,4 +148,4 @@ Su desarrollo abarca diferentes fases del ciclo de vida del software: análisis 
 
 ---
 
-**HOLOKAI · Anime, manga & Japanese culture.**
+**HOLOKAI**
