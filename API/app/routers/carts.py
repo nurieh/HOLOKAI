@@ -1,8 +1,18 @@
+
 from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.schemas.cart import CartResponse, CartStatus
+from app.schemas.cart import CartResponse, CartStatus, CartCheckout
 from app.core.dependencies import get_current_user, get_current_admin
+
+from app.schemas.order import (
+    OrderCreate,
+    OrderItemCreate,
+    OrderResponse
+)
+
+from app.routers.orders import create_order
 
 
 router = APIRouter(
@@ -104,3 +114,77 @@ def get_cart(
         )
 
     return cart
+
+
+# Finalizar compra y convertir carrito en pedido
+@router.post(
+    "/{cart_id}/checkout",
+    response_model=OrderResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def checkout_cart(
+    cart_id: int,
+    checkout_data: CartCheckout,
+    current_user: dict = Depends(get_current_user)
+):
+    # Comprobar que el carrito existe
+    cart = carts.get(cart_id)
+
+    if cart is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cart not found"
+        )
+
+    # El carrito debe pertenecer al usuario autenticado
+    if cart["user_id"] != current_user["id"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to checkout this cart"
+        )
+
+    # Comprobar que el carrito está activo
+    if cart["status"] != CartStatus.ACTIVE:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This cart is not active"
+        )
+
+    # Obtener los artículos del carrito
+    from app.routers.cart_items import cart_items
+
+    selected_items = [
+        item
+        for item in cart_items.values()
+        if item["cart_id"] == cart_id
+    ]
+
+    if not selected_items:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot checkout an empty cart"
+        )
+
+    # Preparar los productos para la creación del pedido
+    order_items = [
+        OrderItemCreate(
+            product_id=item["product_id"],
+            quantity=item["quantity"]
+        )
+        for item in selected_items
+    ]
+
+    # Construir los datos del pedido, incluyendo el cupón
+    order_data = OrderCreate(
+        items=order_items,
+        **checkout_data.model_dump()
+    )
+
+    # Reutilizar la función existente de creación de pedidos
+    new_order = create_order(order_data, current_user)
+
+    # Convertir el carrito después de crear correctamente el pedido
+    cart["status"] = CartStatus.CONVERTED
+    cart["updated_at"] = datetime.now()
+
+    return new_order

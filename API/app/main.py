@@ -10,7 +10,9 @@ from app.routers import (
     addresses,
     events,
     carts,
-    cart_items
+    cart_items,
+    favorites,
+    coupons
 )
 
 app = FastAPI(
@@ -30,7 +32,8 @@ app.include_router(addresses.router, prefix="/api/v1")
 app.include_router(events.router, prefix="/api/v1")
 app.include_router(carts.router, prefix="/api/v1")
 app.include_router(cart_items.router, prefix="/api/v1")
-
+app.include_router(favorites.router, prefix="/api/v1")
+app.include_router(coupons.router, prefix="/api/v1")
 
 @app.get("/")
 def home():
