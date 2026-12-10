@@ -32,8 +32,7 @@ CREATE TABLE users (
     CONSTRAINT uk_users_email UNIQUE (email),
 
     CONSTRAINT chk_users_role CHECK (role IN ('CUSTOMER', 'ADMIN')),
-    CONSTRAINT chk_users_status CHECK (status IN ('ACTIVE', 'INACTIVE', 'BLOCKED')
-    )
+    CONSTRAINT chk_users_status CHECK (status IN ('ACTIVE', 'INACTIVE', 'BLOCKED'))
 ) ENGINE=InnoDB;
 
 
@@ -42,7 +41,7 @@ CREATE TABLE users (
 -- ==============
 CREATE TABLE addresses (
     id BIGINT UNSIGNED AUTO_INCREMENT,
-    user_id BIGINT UNSIGNED,
+    user_id BIGINT UNSIGNED NOT NULL,
     recipient_name VARCHAR(160),
     phone VARCHAR(25),
     street VARCHAR(220),
@@ -55,13 +54,12 @@ CREATE TABLE addresses (
     default_user_id BIGINT UNSIGNED
         GENERATED ALWAYS AS (
             CASE WHEN is_default = TRUE THEN user_id ELSE NULL END
-        ) STORED,
+        ) VIRTUAL,
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT pk_addresses_id PRIMARY KEY (id),
 
-    CONSTRAINT nn_addresses_user_id CHECK (user_id IS NOT NULL),
     CONSTRAINT nn_addresses_recipient_name CHECK (recipient_name IS NOT NULL),
     CONSTRAINT nn_addresses_phone CHECK (phone IS NOT NULL),
     CONSTRAINT nn_addresses_street CHECK (street IS NOT NULL),
@@ -153,7 +151,7 @@ CREATE TABLE coupons (
 -- ============
 CREATE TABLE products (
     id BIGINT UNSIGNED AUTO_INCREMENT,
-    category_id BIGINT UNSIGNED,
+    category_id BIGINT UNSIGNED NOT NULL,
     name VARCHAR(180),
     sku VARCHAR(80),
     description TEXT,
@@ -167,7 +165,6 @@ CREATE TABLE products (
 
     CONSTRAINT pk_products_id PRIMARY KEY (id),
 
-    CONSTRAINT nn_products_category_id CHECK (category_id IS NOT NULL),
     CONSTRAINT nn_products_name CHECK (name IS NOT NULL),
     CONSTRAINT nn_products_sku CHECK (sku IS NOT NULL),
     CONSTRAINT nn_products_price CHECK (price IS NOT NULL),
@@ -191,24 +188,22 @@ CREATE TABLE products (
 -- ===================
 -- 6. PRODUCTOS IMAGEN
 -- ===================
-
 CREATE TABLE product_images (
     id BIGINT UNSIGNED AUTO_INCREMENT,
-    product_id BIGINT UNSIGNED,
+    product_id BIGINT UNSIGNED NOT NULL,
     image_url VARCHAR(500),
     is_main BOOLEAN DEFAULT FALSE,
 
     main_product_id BIGINT UNSIGNED
         GENERATED ALWAYS AS (
             CASE WHEN is_main = TRUE THEN product_id ELSE NULL END
-        ) STORED,
+        ) VIRTUAL,
 
     position INT UNSIGNED DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT pk_product_images_id PRIMARY KEY (id),
 
-    CONSTRAINT nn_product_images_product_id CHECK (product_id IS NOT NULL),
     CONSTRAINT nn_product_images_image_url CHECK (image_url IS NOT NULL),
     CONSTRAINT nn_product_images_is_main CHECK (is_main IS NOT NULL),
     CONSTRAINT nn_product_images_position CHECK (position IS NOT NULL),
@@ -227,20 +222,19 @@ CREATE TABLE product_images (
 -- ==========
 CREATE TABLE carts (
     id BIGINT UNSIGNED AUTO_INCREMENT,
-    user_id BIGINT UNSIGNED,
+    user_id BIGINT UNSIGNED NOT NULL,
     status ENUM('ACTIVE', 'CONVERTED', 'ABANDONED') DEFAULT 'ACTIVE',
 
     active_user_id BIGINT UNSIGNED
         GENERATED ALWAYS AS (
             CASE WHEN status = 'ACTIVE' THEN user_id ELSE NULL END
-        ) STORED,
+        ) VIRTUAL,
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
     CONSTRAINT pk_carts_id PRIMARY KEY (id),
 
-    CONSTRAINT nn_carts_user_id CHECK (user_id IS NOT NULL),
     CONSTRAINT nn_carts_status CHECK (status IS NOT NULL),
 
     CONSTRAINT fk_carts_user_id
@@ -261,15 +255,13 @@ CREATE TABLE carts (
 -- ====================
 CREATE TABLE cart_items (
     id BIGINT UNSIGNED AUTO_INCREMENT,
-    cart_id BIGINT UNSIGNED,
-    product_id BIGINT UNSIGNED,
+    cart_id BIGINT UNSIGNED NOT NULL,
+    product_id BIGINT UNSIGNED NOT NULL,
     quantity INT UNSIGNED,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT pk_cart_items_id PRIMARY KEY (id),
 
-    CONSTRAINT nn_cart_items_cart_id CHECK (cart_id IS NOT NULL),
-    CONSTRAINT nn_cart_items_product_id CHECK (product_id IS NOT NULL),
     CONSTRAINT nn_cart_items_quantity CHECK (quantity IS NOT NULL),
 
     CONSTRAINT fk_cart_items_cart_id
@@ -293,14 +285,11 @@ CREATE TABLE cart_items (
 -- 9. FAVORITOS
 -- ============
 CREATE TABLE favorites (
-    user_id BIGINT UNSIGNED,
-    product_id BIGINT UNSIGNED,
+    user_id BIGINT UNSIGNED NOT NULL,
+    product_id BIGINT UNSIGNED NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT pk_favorites_user_product PRIMARY KEY (user_id, product_id),
-
-    CONSTRAINT nn_favorites_user_id CHECK (user_id IS NOT NULL),
-    CONSTRAINT nn_favorites_product_id CHECK (product_id IS NOT NULL),
 
     CONSTRAINT fk_favorites_user_id
         FOREIGN KEY (user_id)
@@ -321,7 +310,7 @@ CREATE TABLE favorites (
 CREATE TABLE orders (
     id BIGINT UNSIGNED AUTO_INCREMENT,
     order_number VARCHAR(40),
-    user_id BIGINT UNSIGNED,
+    user_id BIGINT UNSIGNED NOT NULL,
     coupon_id BIGINT UNSIGNED,
 
     recipient_name VARCHAR(160),
@@ -348,7 +337,6 @@ CREATE TABLE orders (
     CONSTRAINT pk_orders_id PRIMARY KEY (id),
 
     CONSTRAINT nn_orders_order_number CHECK (order_number IS NOT NULL),
-    CONSTRAINT nn_orders_user_id CHECK (user_id IS NOT NULL),
     CONSTRAINT nn_orders_recipient_name CHECK (recipient_name IS NOT NULL),
     CONSTRAINT nn_orders_phone CHECK (phone IS NOT NULL),
     CONSTRAINT nn_orders_street CHECK (street IS NOT NULL),
@@ -391,12 +379,12 @@ CREATE TABLE orders (
 ) ENGINE=InnoDB;
 
 -- =====================
--- 11. PROCUCTOS PEDIDOS
+-- 11. PRODUCTOS PEDIDOS
 -- =====================
 CREATE TABLE order_items (
     id BIGINT UNSIGNED AUTO_INCREMENT,
-    order_id BIGINT UNSIGNED,
-    product_id BIGINT UNSIGNED,
+    order_id BIGINT UNSIGNED NOT NULL,
+    product_id BIGINT UNSIGNED NOT NULL,
     product_name VARCHAR(180),
     product_sku VARCHAR(80),
     unit_price DECIMAL(10,2),
@@ -405,8 +393,6 @@ CREATE TABLE order_items (
 
     CONSTRAINT pk_order_items_id PRIMARY KEY (id),
 
-    CONSTRAINT nn_order_items_order_id CHECK (order_id IS NOT NULL),
-    CONSTRAINT nn_order_items_product_id CHECK (product_id IS NOT NULL),
     CONSTRAINT nn_order_items_product_name CHECK (product_name IS NOT NULL),
     CONSTRAINT nn_order_items_product_sku CHECK (product_sku IS NOT NULL),
     CONSTRAINT nn_order_items_unit_price CHECK (unit_price IS NOT NULL),
@@ -437,7 +423,7 @@ CREATE TABLE order_items (
 -- =========
 CREATE TABLE payments (
     id BIGINT UNSIGNED AUTO_INCREMENT,
-    order_id BIGINT UNSIGNED,
+    order_id BIGINT UNSIGNED NOT NULL,
     payment_method ENUM('CARD', 'PAYPAL', 'SIMULATED') DEFAULT 'SIMULATED',
     amount DECIMAL(10,2),
     status ENUM('PENDING', 'APPROVED', 'REJECTED', 'REFUNDED') DEFAULT 'PENDING',
@@ -446,7 +432,6 @@ CREATE TABLE payments (
 
     CONSTRAINT pk_payments_id PRIMARY KEY (id),
 
-    CONSTRAINT nn_payments_order_id CHECK (order_id IS NOT NULL),
     CONSTRAINT nn_payments_payment_method CHECK (payment_method IS NOT NULL),
     CONSTRAINT nn_payments_amount CHECK (amount IS NOT NULL),
     CONSTRAINT nn_payments_status CHECK (status IS NOT NULL),
@@ -470,7 +455,7 @@ CREATE TABLE payments (
 -- ==============
 CREATE TABLE stock_movements (
     id BIGINT UNSIGNED AUTO_INCREMENT,
-    product_id BIGINT UNSIGNED,
+    product_id BIGINT UNSIGNED NOT NULL,
     user_id BIGINT UNSIGNED,
     movement_type ENUM('ENTRY', 'SALE', 'RETURN', 'ADJUSTMENT'),
     quantity INT UNSIGNED,
@@ -481,7 +466,6 @@ CREATE TABLE stock_movements (
 
     CONSTRAINT pk_stock_movements_id PRIMARY KEY (id),
 
-    CONSTRAINT nn_stock_movements_product_id CHECK (product_id IS NOT NULL),
     CONSTRAINT nn_stock_movements_type CHECK (movement_type IS NOT NULL),
     CONSTRAINT nn_stock_movements_quantity CHECK (quantity IS NOT NULL),
     CONSTRAINT nn_stock_movements_previous_stock CHECK (previous_stock IS NOT NULL),
@@ -508,17 +492,14 @@ CREATE TABLE stock_movements (
 -- =================
 CREATE TABLE coupon_redemptions (
     id BIGINT UNSIGNED AUTO_INCREMENT,
-    coupon_id BIGINT UNSIGNED,
-    user_id BIGINT UNSIGNED,
-    order_id BIGINT UNSIGNED,
+    coupon_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    order_id BIGINT UNSIGNED NOT NULL,
     discount_applied DECIMAL(10,2),
     redeemed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT pk_coupon_redemptions_id PRIMARY KEY (id),
 
-    CONSTRAINT nn_coupon_redemptions_coupon_id CHECK (coupon_id IS NOT NULL),
-    CONSTRAINT nn_coupon_redemptions_user_id CHECK (user_id IS NOT NULL),
-    CONSTRAINT nn_coupon_redemptions_order_id CHECK (order_id IS NOT NULL),
     CONSTRAINT nn_coupon_redemptions_discount CHECK (discount_applied IS NOT NULL),
 
     CONSTRAINT fk_coupon_redemptions_coupon_id
@@ -564,7 +545,7 @@ CREATE TABLE events (
     prize_description TEXT,
     status ENUM('DRAFT', 'PUBLISHED', 'FULL', 'CANCELLED', 'COMPLETED')
         DEFAULT 'DRAFT',
-    created_by BIGINT UNSIGNED,
+    created_by BIGINT UNSIGNED NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
@@ -577,7 +558,6 @@ CREATE TABLE events (
     CONSTRAINT nn_events_max_participants CHECK (max_participants IS NOT NULL),
     CONSTRAINT nn_events_entry_fee CHECK (entry_fee IS NOT NULL),
     CONSTRAINT nn_events_status CHECK (status IS NOT NULL),
-    CONSTRAINT nn_events_created_by CHECK (created_by IS NOT NULL),
 
     CONSTRAINT fk_events_created_by
         FOREIGN KEY (created_by)
@@ -597,8 +577,8 @@ CREATE TABLE events (
 -- ====================
 CREATE TABLE event_registrations (
     id BIGINT UNSIGNED AUTO_INCREMENT,
-    event_id BIGINT UNSIGNED,
-    user_id BIGINT UNSIGNED,
+    event_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
     registration_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status ENUM('CONFIRMED', 'WAITLIST', 'CANCELLED', 'ATTENDED', 'NO_SHOW')
         DEFAULT 'CONFIRMED',
@@ -607,8 +587,6 @@ CREATE TABLE event_registrations (
 
     CONSTRAINT pk_event_registrations_id PRIMARY KEY (id),
 
-    CONSTRAINT nn_event_registrations_event_id CHECK (event_id IS NOT NULL),
-    CONSTRAINT nn_event_registrations_user_id CHECK (user_id IS NOT NULL),
     CONSTRAINT nn_event_registrations_status CHECK (status IS NOT NULL),
     CONSTRAINT nn_event_registrations_payment_status CHECK (payment_status IS NOT NULL),
 
@@ -637,12 +615,12 @@ CREATE TABLE event_registrations (
 
 
 -- ======================
--- 16. EVENTOS RESULTADOS
+-- 17. EVENTOS RESULTADOS
 -- ======================
 CREATE TABLE event_results (
     id BIGINT UNSIGNED AUTO_INCREMENT,
-    event_id BIGINT UNSIGNED,
-    user_id BIGINT UNSIGNED,
+    event_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
     position INT UNSIGNED,
     points DECIMAL(8,2) DEFAULT 0.00,
     prize VARCHAR(180),
@@ -651,8 +629,6 @@ CREATE TABLE event_results (
 
     CONSTRAINT pk_event_results_id PRIMARY KEY (id),
 
-    CONSTRAINT nn_event_results_event_id CHECK (event_id IS NOT NULL),
-    CONSTRAINT nn_event_results_user_id CHECK (user_id IS NOT NULL),
     CONSTRAINT nn_event_results_position CHECK (position IS NOT NULL),
     CONSTRAINT nn_event_results_points CHECK (points IS NOT NULL),
 
