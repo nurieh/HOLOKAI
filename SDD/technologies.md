@@ -16,7 +16,7 @@ Este documento describe las tecnologías utilizadas en el proyecto y el papel qu
 | Tecnología | Uso en HOLOKAI | Dónde se utiliza |
 |---|---|---|
 | MySQL | Base de datos relacional configurada para el proyecto. | Configuración en `API/app/database/connection.py`. |
-| SQLAlchemy | Gestiona la conexión y permite definir modelos de datos. | `API/app/database/` y `API/app/models/`. |
+| SQLAlchemy | Configura el motor y las sesiones previstas para acceso a datos. | `API/app/database/`; los routers no las usan y `API/app/models/` está vacío. |
 | PyMySQL | Conector que permite a SQLAlchemy comunicarse con MySQL. | Dependencia en `API/requirements.txt`. |
 
 ## Configuración
@@ -24,11 +24,11 @@ Este documento describe las tecnologías utilizadas en el proyecto y el papel qu
 | Tecnología | Uso en HOLOKAI | Dónde se utiliza |
 |---|---|---|
 | `python-dotenv` | Carga variables de configuración desde un archivo `.env`. | `API/app/core/config.py` y `API/app/database/connection.py`. |
-| JSON | Almacenamiento actual de los eventos de ejemplo. | `events.json` y `API/app/routers/events.py`. |
+| JSON | Formato de intercambio de datos de la API. | Esquemas Pydantic y respuestas de FastAPI. |
 
 ## Notas
 
 - Las dependencias del backend aparecen en `API/requirements.txt`.
-- El código configura una conexión con MySQL, pero algunas rutas todavía usan datos en memoria o almacenados en `events.json`.
+- La API usa SQLAlchemy con MySQL/PyMySQL y JWT. Android está implementado en Java con Gradle/Android Gradle Plugin; el panel desktop está implementado en C# Windows Forms sobre .NET 8.
 - No se indican versiones porque `API/requirements.txt` no las especifica.
 - Las herramientas de inteligencia artificial utilizadas durante el desarrollo no forman parte de las tecnologías de ejecución de HOLOKAI.

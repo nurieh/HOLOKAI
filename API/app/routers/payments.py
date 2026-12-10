@@ -3,6 +3,7 @@ from decimal import Decimal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
 
 from app.schemas.payment import (
     PaymentCreate,
@@ -14,6 +15,9 @@ from app.schemas.order import OrderStatus
 from app.schemas.user import UserRole
 from app.core.dependencies import get_current_user, get_current_admin
 from app.routers.orders import orders
+from app.database.store import SQLStore
+from app.database.connection import current_session
+from app.models.entities import Order, Payment
 
 
 router = APIRouter(
@@ -22,10 +26,8 @@ router = APIRouter(
 )
 
 
-# Almacenamiento temporal en memoria
-payments = {}
-
-next_payment_id = 1
+# Persistencia SQL
+payments = SQLStore(Payment)
 
 
 # ==========================================
@@ -131,8 +133,11 @@ def create_payment(
     payment_data: PaymentCreate,
     current_user: dict = Depends(get_current_user)
 ):
-    global next_payment_id
-
+    locked_order = current_session().scalar(
+        select(Order).where(Order.id == payment_data.order_id).with_for_update()
+    )
+    if locked_order is None:
+        raise HTTPException(status_code=404, detail="Pedido no encontrado")
     order = get_existing_order(payment_data.order_id)
 
     # Comprobar que el pedido pertenece al usuario
@@ -165,7 +170,6 @@ def create_payment(
                 )
 
     payment = {
-        "id": next_payment_id,
         "order_id": payment_data.order_id,
         "payment_method": payment_data.payment_method,
         "amount": Decimal(str(order["total"])),
@@ -174,8 +178,7 @@ def create_payment(
         "created_at": datetime.now()
     }
 
-    payments[next_payment_id] = payment
-    next_payment_id += 1
+    payments.add(payment)
 
     return payment
 

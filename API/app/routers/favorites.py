@@ -8,6 +8,7 @@ from app.schemas.favorite import (
 )
 from app.schemas.product import ProductStatus
 from app.core.dependencies import get_current_user
+from app.database.store import FavoriteStore
 
 from app.routers.products import products
 
@@ -22,8 +23,7 @@ router = APIRouter(
 # ALMACENAMIENTO TEMPORAL DE FAVORITOS
 # ==========================================
 
-favorites = {}
-next_favorite_id = 1
+favorites = FavoriteStore()
 
 
 # ==========================================
@@ -39,8 +39,6 @@ def add_favorite(
     favorite_data: FavoriteCreate,
     current_user: dict = Depends(get_current_user)
 ):
-    global next_favorite_id
-
     # Comprobar que el producto existe
     product = products.get(favorite_data.product_id)
 
@@ -70,14 +68,12 @@ def add_favorite(
 
     # Crear favorito
     new_favorite = {
-        "id": next_favorite_id,
         "user_id": current_user["id"],
         "product_id": favorite_data.product_id,
         "created_at": datetime.now()
     }
 
-    favorites[next_favorite_id] = new_favorite
-    next_favorite_id += 1
+    favorites.add(new_favorite)
 
     return new_favorite
 

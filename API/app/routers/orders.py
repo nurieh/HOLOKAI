@@ -12,6 +12,7 @@ from fastapi import (
     Query,
     status
 )
+from sqlalchemy import select
 
 from app.schemas.order import (
     OrderCreate,
@@ -35,6 +36,10 @@ from app.routers.coupons import (
     validate_coupon_rules,
     register_coupon_redemption
 )
+from app.database.store import SQLStore
+from app.models.entities import Order, Product as ProductModel, StockMovement
+from app.database.connection import current_session
+from app.schemas.stock_movement import StockMovementType
 
 
 router = APIRouter(
@@ -47,9 +52,7 @@ router = APIRouter(
 # ALMACENAMIENTO TEMPORAL DE PEDIDOS
 # ==========================================
 
-orders = {}
-next_order_id = 1
-next_item_id = 1
+orders = SQLStore(Order)
 
 
 # ==========================================
@@ -162,7 +165,6 @@ def create_order(
     order_data: OrderCreate,
     current_user: dict = Depends(get_current_user)
 ):
-    global next_order_id, next_item_id
 
     # Agrupar productos repetidos
     requested_quantities = defaultdict(int)
@@ -172,6 +174,11 @@ def create_order(
 
     # Comprobar productos y stock antes de modificar nada
     selected_products = {}
+    current_session().scalars(
+        select(ProductModel)
+        .where(ProductModel.id.in_(requested_quantities.keys()))
+        .with_for_update()
+    ).all()
 
     for product_id, quantity in requested_quantities.items():
 
@@ -203,8 +210,6 @@ def create_order(
     order_items = []
     subtotal = Decimal("0.00")
 
-    current_item_id = next_item_id
-
     for product_id, quantity in requested_quantities.items():
 
         product = selected_products[product_id]
@@ -213,8 +218,6 @@ def create_order(
         item_subtotal = unit_price * quantity
 
         order_item = {
-            "id": current_item_id,
-            "order_id": next_order_id,
             "product_id": product_id,
             "product_name": product["name"],
             "product_sku": product["sku"],
@@ -226,7 +229,6 @@ def create_order(
         order_items.append(order_item)
 
         subtotal += item_subtotal
-        current_item_id += 1
 
     # ======================================
     # VALIDAR Y APLICAR CUPÓN
@@ -276,14 +278,27 @@ def create_order(
     # ======================================
 
     for product_id, quantity in requested_quantities.items():
-        selected_products[product_id]["stock"] -= quantity
+        product = selected_products[product_id]
+        previous_stock = product["stock"]
+        new_stock = previous_stock - quantity
+        product["stock"] = new_stock
+        if new_stock == 0:
+            product["status"] = ProductStatus.OUT_OF_STOCK
+        current_session().add(StockMovement(
+            product_id=product_id,
+            user_id=current_user["id"],
+            movement_type=StockMovementType.SALE,
+            quantity=quantity,
+            previous_stock=previous_stock,
+            new_stock=new_stock,
+            reason="Venta mediante pedido",
+        ))
 
     # ======================================
     # CREAR PEDIDO
     # ======================================
 
     new_order = {
-        "id": next_order_id,
         "order_number": generate_order_number(),
         "user_id": current_user["id"],
         "coupon_id": coupon_id,
@@ -309,10 +324,7 @@ def create_order(
         "updated_at": now
     }
 
-    orders[next_order_id] = new_order
-
-    # Actualizar contador de artículos
-    next_item_id = current_item_id
+    orders.add(new_order)
 
     # ======================================
     # REGISTRAR CANJE DEL CUPÓN
@@ -322,11 +334,9 @@ def create_order(
         register_coupon_redemption(
             coupon_id=coupon_id,
             user_id=current_user["id"],
-            order_id=next_order_id,
+            order_id=new_order["id"],
             discount=discount
         )
-
-    next_order_id += 1
 
     return new_order
 
@@ -413,7 +423,20 @@ def cancel_order(
         product = products.get(item["product_id"])
 
         if product is not None:
-            product["stock"] += item["quantity"]
+            previous_stock = product["stock"]
+            new_stock = previous_stock + item["quantity"]
+            product["stock"] = new_stock
+            if product["status"] == ProductStatus.OUT_OF_STOCK:
+                product["status"] = ProductStatus.ACTIVE
+            current_session().add(StockMovement(
+                product_id=item["product_id"],
+                user_id=current_user["id"],
+                movement_type=StockMovementType.RETURN,
+                quantity=item["quantity"],
+                previous_stock=previous_stock,
+                new_stock=new_stock,
+                reason=f"Devolución por cancelación del pedido {order_id}",
+            ))
 
     order["status"] = OrderStatus.CANCELLED
     order["updated_at"] = datetime.now()

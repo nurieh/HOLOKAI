@@ -2,7 +2,7 @@
 
 ## 1. Visión general
 
-HOLOKAI incluye una API REST desarrollada con Python y FastAPI. La API organiza sus endpoints en rutas para gestionar recursos como productos, categorías y eventos.
+HOLOKAI incluye una API REST desarrollada con Python y FastAPI. La API organiza sus endpoints en routers para usuarios, catálogo, direcciones, carritos, favoritos, cupones, pedidos, pagos y eventos.
 
 La aplicación se crea en `API/app/main.py`. Desde ese archivo se registran las rutas y se definen los endpoints generales `/` y `/health`.
 
@@ -26,8 +26,8 @@ API/
 - **`app/main.py`** crea la aplicación FastAPI y registra las rutas disponibles.
 - **`app/routers/`** contiene las operaciones de la API, como consultar, crear, modificar o eliminar recursos.
 - **`app/schemas/`** define la forma y las validaciones de los datos que recibe y devuelve la API.
-- **`app/models/`** contiene modelos de datos definidos con SQLAlchemy.
-- **`app/database/`** configura la conexión y las sesiones de base de datos.
+- **`app/models/`** está creado, pero no contiene modelos de las tablas del SQL.
+- **`app/database/`** configura el motor y las sesiones SQLAlchemy; los routers actuales no las utilizan.
 - **`app/core/`** contiene configuración general, incluida la configuración relacionada con la clave secreta.
 - **`run.py`** inicia el servidor de desarrollo con Uvicorn.
 
@@ -41,7 +41,7 @@ API/
 
 ## 4. Rutas de la API
 
-La aplicación registra rutas para productos, categorías y eventos desde `app/main.py`. Cada grupo de endpoints se encuentra en su módulo dentro de `app/routers/`.
+La aplicación registra los routers desde `app/main.py`. La lista vigente de rutas se mantiene en `api.md`; los archivos OpenAPI guardados en `API/docs/` no reflejan todos los routers registrados.
 
 Las rutas de la API se agrupan bajo el prefijo `/api/v1`. Los endpoints generales `/` y `/health` se definen directamente en `app/main.py`.
 
@@ -49,13 +49,13 @@ Las rutas de la API se agrupan bajo el prefijo `/api/v1`. Los endpoints generale
 
 El proyecto configura una conexión con MySQL mediante SQLAlchemy y PyMySQL. La configuración de conexión está en `app/database/connection.py`, y utiliza variables de entorno para los datos de conexión.
 
-Actualmente, no todas las rutas utilizan MySQL:
+Las rutas no utilizan MySQL actualmente:
 
-- La ruta de eventos lee y guarda los datos en el archivo `events.json`.
-- Algunas rutas utilizan datos temporales almacenados en memoria.
-- El proyecto también contiene modelos SQLAlchemy y una configuración de conexión con MySQL.
+- FastAPI aplica una sesión SQLAlchemy y una transacción por petición. Los routers leen y escriben en las 17 tablas MySQL del esquema fuente.
+- Los clientes Android y WinForms consumen la API; no tienen conexión directa a MySQL.
+- `app/models/` no contiene modelos de las 17 tablas descritas en el SQL.
 
-Por este motivo, el almacenamiento actual es mixto. La presencia de modelos y configuración de MySQL no significa que todas las operaciones de la API ya guarden sus datos en esa base de datos.
+Por este motivo, las rutas actuales no tienen persistencia. El script SQL describe 17 tablas, pero la conexión no está integrada en los endpoints.
 
 ## 6. Configuración y seguridad
 

@@ -5,6 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.schemas.cart import CartResponse, CartStatus, CartCheckout
 from app.core.dependencies import get_current_user, get_current_admin
+from app.database.store import SQLStore
+from app.models.entities import Cart
 
 from app.schemas.order import (
     OrderCreate,
@@ -21,16 +23,13 @@ router = APIRouter(
 )
 
 
-# Almacenamiento temporal en memoria
-carts = {}
-next_cart_id = 1
+# Persistencia SQL
+carts = SQLStore(Cart)
 
 
 # Crear un carrito activo
 @router.post("/", response_model=CartResponse, status_code=status.HTTP_201_CREATED)
 def create_cart(current_user: dict = Depends(get_current_user)):
-    global next_cart_id
-
     # Comprobar si el usuario ya tiene un carrito activo
     for cart in carts.values():
         if (
@@ -42,15 +41,13 @@ def create_cart(current_user: dict = Depends(get_current_user)):
     now = datetime.now()
 
     cart = {
-        "id": next_cart_id,
         "user_id": current_user["id"],
         "status": CartStatus.ACTIVE,
         "created_at": now,
         "updated_at": now
     }
 
-    carts[next_cart_id] = cart
-    next_cart_id += 1
+    carts.add(cart)
 
     return cart
 

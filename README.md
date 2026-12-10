@@ -1,151 +1,58 @@
-# 🎴 HOLOKAI
+# HOLOKAI
 
-**Plataforma de comercio electrónico especializada en anime, manga y cultura japonesa.**
+Plataforma TCG formada por API FastAPI con persistencia MySQL, aplicación Android para clientes y panel de administración WinForms. La especificación funcional y los esquemas SDD están en `SDD/`.
 
-HOLOKAI es un proyecto de desarrollo de software que consiste en crear una plataforma de comercio electrónico orientada a la venta de productos relacionados con el anime, el manga y la cultura japonesa.
+## Requisitos
 
-El proyecto está formado por dos aplicaciones independientes, una aplicación móvil destinada a los clientes y una aplicación de escritorio destinada a la administración de la tienda. Ambas se conectan con una API REST, que permite gestionar la información y comunicarse con la base de datos.
+- Python 3.11 o posterior y MySQL 8 o posterior compatible con el script `DOCUMENTACION/MEMORIA/holokai_database.sql`.
+- JDK 17 o posterior, Android Studio, Android SDK 37 y Gradle 9.6 para Android (Android Gradle Plugin 9.4.1).
+- Windows y .NET 8 SDK para la aplicación de escritorio.
 
-El objetivo es ofrecer una experiencia de compra sencilla e intuitiva para los usuarios y, al mismo tiempo, facilitar la gestión interna de la tienda.
+## API
 
----
+Desde la raíz, crea y activa un entorno Python, instala `API/requirements.txt`, copia `API/.env.example` a `API/.env`, configura `SECRET_KEY` y los valores `DB_*`, y carga el esquema SQL existente en MySQL. Después crea el primer administrador de forma interactiva y arranca el servicio:
 
-## 📌 Características principales
-
-- **Aplicación móvil:** interfaz destinada a los clientes para consultar productos e interactuar con la tienda.
-- **Aplicación de escritorio:** herramienta destinada a la administración y gestión interna de HOLOKAI.
-- **API REST:** punto de comunicación entre las aplicaciones y el sistema de datos.
-- **Base de datos:** almacenamiento y organización de la información del proyecto.
-- **Diseño UI/UX:** interfaz diseñada para mantener una identidad visual coherente en las diferentes aplicaciones.
-
-## 🏗️ Arquitectura del proyecto
-
-HOLOKAI sigue una arquitectura basada en la separación de responsabilidades entre las aplicaciones, la API y la base de datos.
-
-```text
-                 HOLOKAI
-                    |
-          +---------+---------+
-          |                   |
-     APP MÓVIL           APP DESKTOP
-          |                   |
-          +---------+---------+
-                    |
-                 API REST
-                    |
-                BASE DE DATOS
+```powershell
+cd API
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+# Edita .env con las credenciales de un usuario MySQL que pueda usar holokai
+# Carga DOCUMENTACION/MEMORIA/holokai_database.sql con una cuenta MySQL administradora
+python verify_mysql.py
+python seed_admin.py
+python run.py
 ```
 
-Esta estructura permite mantener separadas las interfaces de usuario y la lógica de comunicación con los datos, facilitando el mantenimiento y la evolución del proyecto.
+Al ejecutar desde `API/`, el servidor escucha en `http://127.0.0.1:8000`; OpenAPI/Swagger en `/docs`, especificación exportada en `API/docs/` y estado en `/health`. Para que un dispositivo físico en la LAN alcance el backend, establece `API_HOST=0.0.0.0` en `.env` y permite ese puerto en el firewall. `API_RELOAD` es falso por defecto. No se incluyen credenciales predeterminadas. Las rutas `/api/` devuelven 503 si falta configuración de base de datos. En producción, sirve FastAPI detrás de un proxy HTTPS, configura secretos y contraseñas propios y no expongas el servidor de desarrollo directamente.
 
-## 📂 Estructura del repositorio
+Pruebas automatizadas: instala `API/requirements-dev.txt` y ejecuta `python -m pytest API/test_persistence.py`. La suite usa SQLite en memoria únicamente como base de pruebas; en ejecución real se utiliza MySQL.
 
-```text
-HOLOKAI/
-│
-├── API/
-│   └── Código y archivos de la API REST
-│
-├── App/
-│   ├── APP DESKTOP/
-│   │   └── README.md
-│   │
-│   └── APP MOVIL/
-│       └── README.md
-│
-├── BBDD/
-│   └── DOCUMENTACION BBDD.pdf
-│
-├── DOCUMENTACION/
-│   ├── MEMORIA/
-│   ├── PRESENTACION/
-│   └── PRUEBAS/
-│
-├── resources/
-│
-├── SDD/
-│   ├── AGENTS.md
-│   ├── api.md
-│   ├── architecture.md
-│   ├── constitution.md
-│   ├── data-dictionary.md
-│   ├── data-model.md
-│   ├── database.md
-│   ├── spec.md
-│   └── technologies.md
-│
-├── LINK FIGMA.txt
-│
-└── README.md
+## Android
+
+Abre `App/APP MOVIL/` con Android Studio y ejecuta la configuración `app`. Para generar el APK desde PowerShell:
+
+```powershell
+cd "App/APP MOVIL"
+$env:ANDROID_HOME = "C:\ruta\al\Android\Sdk"
+.\gradlew.bat assembleDebug
 ```
 
-### Descripción de los directorios
+El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`. La URL inicial de API para el emulador Android es `http://10.0.2.2:8000`; en un dispositivo real, configura la IP del equipo que sirve el backend desde Cuenta. HTTP sin TLS solo está permitido en el build `debug`; el build normal requiere HTTPS.
 
-| Directorio | Descripción |
-|---|---|
-| `API/` | Contiene el desarrollo de la API REST. |
-| `App/` | Agrupa las aplicaciones móvil y de escritorio. |
-| `BBDD/` | Incluye la documentación relacionada con la base de datos. |
-| `DOCUMENTACION/` | Contiene la memoria, presentación y pruebas del proyecto. |
-| `resources/` | Recursos utilizados durante el desarrollo. |
-| `SDD/` | Documentación de especificaciones, arquitectura, datos y tecnologías. |
+## Administración Windows
 
-## 💻 Tecnologías
+```powershell
+dotnet run --project "App/APP DESKTOP/Holokai.Admin.csproj"
+```
 
-Las tecnologías utilizadas en el desarrollo se encuentran detalladas en el documento [`SDD/technologies.md`](SDD/technologies.md).
+En el inicio de sesión indica la URL de API y una cuenta con rol `ADMIN`. El panel consulta usuarios, productos, categorías, pedidos, eventos y cupones. Gestión por módulos presenta formularios específicos para catálogo, imágenes, pedidos, inventario, eventos/inscripciones/resultados, cupones y cuentas.
 
-El proyecto se organiza en los siguientes componentes:
+## Estructura
 
-- Aplicación móvil.
-- Aplicación de escritorio.
-- API REST.
-- Sistema gestor de bases de datos.
-- Herramientas de diseño y prototipado.
-
-## 📱 Aplicaciones
-
-### Aplicación móvil
-
-Aplicación orientada a los clientes de HOLOKAI, diseñada para ofrecer acceso a las funcionalidades de la tienda desde dispositivos móviles.
-
-
-### Aplicación de escritorio
-
-Aplicación orientada a la administración de HOLOKAI, destinada a facilitar la gestión interna de la plataforma.
-
-
-## 📚 Documentación
-
-El proyecto cuenta con documentación técnica organizada mediante la metodología **Schema-Driven Development (SDD)**.
-
-Los documentos principales son:
-
-| Documento | Contenido |
-|---|---|
-| [spec.md](SDD/spec.md) | Especificación de los requisitos y funcionalidades del sistema. |
-| [architecture.md](SDD/architecture.md) | Arquitectura general del proyecto. |
-| [api.md](SDD/api.md) | Diseño y documentación de la API REST. |
-| [database.md](SDD/database.md) | Diseño y estructura de la base de datos. |
-| [data-dictionary.md](SDD/data-dictionary.md) | Descripción de los campos y datos. |
-| [data-model.md](SDD/data-model.md) | Modelo de datos. |
-| [technologies.md](SDD/technologies.md) | Tecnologías utilizadas. |
-| [constitution.md](SDD/constitution.md) | Principios y reglas del proyecto. |
-| [AGENTS.md](SDD/AGENTS.md) | Instrucciones y criterios de desarrollo. |
-
-También se incluye documentación adicional en la carpeta `DOCUMENTACION/`, junto con la documentación de la base de datos en `BBDD/`.
-
-## 🎨 Diseño del proyecto
-
-El diseño y prototipado de las interfaces se ha realizado en Figma.
-
-🔗 [Acceder al diseño de HOLOKAI](LINK FIGMA.txt)
-
-## 👥 Proyecto
-
-HOLOKAI es un proyecto académico desarrollado como parte del ciclo formativo de **Desarrollo de Aplicaciones Multiplataforma (DAM)**.
-
-Su desarrollo abarca diferentes fases del ciclo de vida del software: análisis de requisitos, diseño de interfaces, modelado de datos, desarrollo de servicios, integración y pruebas.
-
----
-
-**HOLOKAI**
+- `API/`: FastAPI, modelos SQLAlchemy, rutas y pruebas.
+- `App/APP MOVIL/`: aplicación cliente Android Java.
+- `App/APP DESKTOP/`: panel Windows Forms en C#.
+- `DOCUMENTACION/MEMORIA/holokai_database.sql`: esquema MySQL fuente.
+- `SDD/`: especificación, contratos y modelo de datos.

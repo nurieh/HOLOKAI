@@ -8,41 +8,15 @@ from app.schemas.category import (
 )
 
 from app.core.dependencies import get_current_admin
+from app.database.store import SQLStore
+from app.models.entities import Category
 
 router = APIRouter(
     prefix="/categories",
     tags=["Categories"]
 )
 
-# DATOS TEMPORALES PARA REALIZAR PRUEBAS
-categories = {
-    1: {
-        "id": 1,
-        "name": "Pokémon",
-        "description": "Productos y cartas de Pokémon",
-        "is_active": True
-    },
-    2: {
-        "id": 2,
-        "name": "Yu-Gi-Oh!",
-        "description": "Productos y cartas de Yu-Gi-Oh!",
-        "is_active": True
-    },
-    3: {
-        "id": 3,
-        "name": "Magic: The Gathering",
-        "description": "Productos y cartas de Magic",
-        "is_active": True
-    },
-    4: {
-        "id": 4,
-        "name": "Dragon Ball",
-        "description": "Productos y cartas de Dragon Ball",
-        "is_active": True
-    }
-}
-
-next_id = 4
+categories = SQLStore(Category)
 
 
 # GET: Listar todas las categorías
@@ -80,8 +54,6 @@ def create_category(
     current_admin: dict = Depends(get_current_admin)
 ):
 
-    global next_id
-
     # Comprobar que no exista otra categoría con el mismo nombre
     for existing_category in categories.values():
         if (
@@ -94,13 +66,11 @@ def create_category(
             )
 
     new_category = {
-        "id": next_id,
         **category.model_dump(),
         "is_active": True
     }
 
-    categories[next_id] = new_category
-    next_id += 1
+    categories.add(new_category)
 
     return new_category
 

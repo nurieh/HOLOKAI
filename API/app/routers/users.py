@@ -4,6 +4,8 @@ from fastapi import APIRouter, HTTPException, Path, Query, status, Depends
 from pwdlib import PasswordHash
 
 from app.core.dependencies import get_current_admin, get_current_user
+from app.database.store import SQLStore
+from app.models.entities import User
 
 from app.schemas.user import (
     UserCreate,
@@ -54,37 +56,7 @@ def get_existing_user(user_id: int):
 
     return user
 
-# Almacenamiento temporal de usuarios
-users = {
-    1: {
-        "id": 1,
-        "first_name": "Administrador",
-        "last_name": "HOLOKAI",
-        "email": "admin@holokai.com",
-        "password_hash": hash_password("Admin12345"),
-        "phone": "600000001",
-        "avatar_url": None,
-        "role": UserRole.ADMIN,
-        "status": UserStatus.ACTIVE,
-        "created_at": datetime.now(),
-        "updated_at": datetime.now()
-    },
-    2: {
-        "id": 2,
-        "first_name": "Cliente",
-        "last_name": "Prueba",
-        "email": "cliente@holokai.com",
-        "password_hash": hash_password("Cliente12345"),
-        "phone": "600000002",
-        "avatar_url": None,
-        "role": UserRole.CUSTOMER,
-        "status": UserStatus.ACTIVE,
-        "created_at": datetime.now(),
-        "updated_at": datetime.now()
-    }
-}
-
-next_id = 3
+users = SQLStore(User)
 
 # Listar usuarios
 @router.get("/", response_model=list[UserResponse])
@@ -128,15 +100,12 @@ def get_users(
     status_code=status.HTTP_201_CREATED
 )
 def create_user(user_data: UserCreate):
-    global next_id
-
     email = user_data.email.strip().lower()
     check_email(email)
 
     now = datetime.now()
 
     new_user = {
-        "id": next_id,
         "first_name": user_data.first_name,
         "last_name": user_data.last_name,
         "email": email,
@@ -149,8 +118,7 @@ def create_user(user_data: UserCreate):
         "updated_at": now
     }
 
-    users[next_id] = new_user
-    next_id += 1
+    users.add(new_user)
 
     return new_user
 

@@ -23,6 +23,21 @@ class EventStatus(str, Enum):
     COMPLETED = "COMPLETED"
 
 
+class EventRegistrationStatus(str, Enum):
+    CONFIRMED = "CONFIRMED"
+    WAITLIST = "WAITLIST"
+    CANCELLED = "CANCELLED"
+    ATTENDED = "ATTENDED"
+    NO_SHOW = "NO_SHOW"
+
+
+class EventPaymentStatus(str, Enum):
+    NOT_REQUIRED = "NOT_REQUIRED"
+    PENDING = "PENDING"
+    PAID = "PAID"
+    REFUNDED = "REFUNDED"
+
+
 class EventBase(BaseModel):
     title: str = Field(min_length=2, max_length=180)
     description: Optional[str] = None
@@ -97,5 +112,44 @@ class EventResponse(EventBase):
     created_by: int
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class EventRegistrationResponse(BaseModel):
+    id: int
+    event_id: int
+    user_id: int
+    registration_date: datetime
+    status: EventRegistrationStatus
+    payment_status: EventPaymentStatus
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class EventResultCreate(BaseModel):
+    user_id: int = Field(gt=0)
+    position: int = Field(gt=0)
+    points: Decimal = Field(default=Decimal("0.00"), ge=0, max_digits=8, decimal_places=2)
+    prize: Optional[str] = Field(default=None, max_length=180)
+    notes: Optional[str] = None
+
+
+class EventResultUpdate(BaseModel):
+    position: Optional[int] = Field(default=None, gt=0)
+    points: Optional[Decimal] = Field(default=None, ge=0, max_digits=8, decimal_places=2)
+    prize: Optional[str] = Field(default=None, max_length=180)
+    notes: Optional[str] = None
+
+
+class EventResultResponse(BaseModel):
+    id: int
+    event_id: int
+    user_id: int
+    position: int
+    points: Decimal
+    prize: Optional[str] = None
+    notes: Optional[str] = None
+    created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

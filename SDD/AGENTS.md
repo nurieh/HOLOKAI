@@ -55,10 +55,10 @@ Si PowerShell indica que no encuentra `python` o `pip`, comprueba la instalació
 
 ## 4. Configuración necesaria
 
-Algunas partes del código leen valores de configuración desde variables de entorno:
+La API requiere valores de configuración desde variables de entorno:
 
 - `SECRET_KEY`, utilizada en `app/core/config.py`.
-- `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` y `DB_NAME`, utilizadas en `app/database/connection.py`.
+- `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` y `DB_NAME`, utilizadas para construir el motor MySQL en `app/database/connection.py` (también se admite `DATABASE_URL`).
 
 Pide al equipo los valores adecuados para trabajar. No inventes credenciales ni uses datos reales de otras personas.
 
@@ -111,7 +111,7 @@ Antes de empezar una tarea:
 
 ## 8. Datos y almacenamiento
 
-El proyecto configura una conexión con MySQL, pero no todas las rutas necesariamente la utilizan. Algunas partes del código emplean datos temporales en memoria y la ruta de eventos utiliza un archivo JSON.
+Las rutas de API usan SQLAlchemy y la base de datos configurada; sin URL MySQL las rutas `/api/` responden 503. La suite automatizada emplea SQLite en memoria solo como base de pruebas. El esquema se carga desde `DOCUMENTACION/MEMORIA/holokai_database.sql`; SQLAlchemy no crea ni migra el esquema de producción automáticamente.
 
 Antes de cambiar o describir el almacenamiento de una función, revisa el router correspondiente y confirma qué archivo o servicio usa. No supongas que todos los datos se guardan en MySQL.
 

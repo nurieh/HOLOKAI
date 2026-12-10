@@ -10,6 +10,8 @@ from app.schemas.product_image import (
 
 from app.routers.products import products as product_store
 from app.core.dependencies import get_current_admin
+from app.database.store import SQLStore
+from app.models.entities import ProductImage
 
 
 router = APIRouter(
@@ -18,35 +20,7 @@ router = APIRouter(
 )
 
 
-# Almacenamiento temporal de imágenes
-product_images = {
-    1: {
-        "id": 1,
-        "product_id": 1,
-        "image_url": "https://m.media-amazon.com/images/I/81LpNlzjQ+L.jpg",
-        "is_main": True,
-        "position": 0,
-        "created_at": datetime.now()
-    },
-    2: {
-        "id": 2,
-        "product_id": 1,
-        "image_url": "https://m.media-amazon.com/images/I/81MBd6fTGSL._AC_SL1500_.jpg",
-        "is_main": False,
-        "position": 1,
-        "created_at": datetime.now()
-    },
-    3: {
-        "id": 3,
-        "product_id": 2,
-        "image_url": "https://m.media-amazon.com/images/I/61sKqo7Z6ZL._AC_SL1000_.jpg",
-        "is_main": True,
-        "position": 0,
-        "created_at": datetime.now()
-    }
-}
-
-next_id = 4
+product_images = SQLStore(ProductImage)
 
 
 # Comprobar que existe el producto
@@ -115,22 +89,18 @@ def create_product_image(
     product_id: int = Path(gt=0),
     current_admin: dict = Depends(get_current_admin)
 ):
-    global next_id
-
     check_product(product_id)
 
     if image_data.is_main:
         unset_main_images(product_id)
 
     new_image = {
-        "id": next_id,
         "product_id": product_id,
         **image_data.model_dump(),
         "created_at": datetime.now()
     }
 
-    product_images[next_id] = new_image
-    next_id += 1
+    product_images.add(new_image)
 
     return new_image
 

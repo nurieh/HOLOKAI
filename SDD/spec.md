@@ -221,13 +221,14 @@ La base de datos `holokai` contiene 17 tablas agrupadas en los siguientes módul
 
 La descripción detallada de las columnas se encuentra en `data-dictionary.md`. Las relaciones y cardinalidades se representan en `data-model.md`, mientras que `database.md` documenta la estructura física y sus restricciones.
 
-## 10. Limitaciones y aspectos pendientes de validación
+## 10. Estado de implementación y aspectos pendientes de validación
 
-- El esquema de base de datos no demuestra por sí solo que todas las funcionalidades estén implementadas en las aplicaciones.
-- La autenticación, el algoritmo de hash, las sesiones o tokens y la autorización por roles deben comprobarse en el backend.
-- La integración con una pasarela de pago real no queda especificada en el modelo; `SIMULATED` está contemplado como método de pago.
-- El control transaccional de stock y el incremento de `coupons.used_count` dependen de la lógica del backend, ya que el SQL descrito no incorpora triggers para esas operaciones.
-- La documentación de endpoints debe contrastarse con las rutas reales antes de considerarlas implementadas.
+- FastAPI persiste las operaciones mediante SQLAlchemy en el esquema MySQL existente y usa transacciones por petición. La aplicación no crea ni migra automáticamente la base de datos: hay que cargar el script SQL fuente.
+- El OpenAPI exportado se genera desde las rutas ejecutables. Incluye catálogo, usuarios, compra, pagos, promociones, inventario y eventos.
+- Android Java cubre registro/inicio de sesión, catálogo/categorías, favoritos, carrito, checkout con datos de envío/cupón, gestión de direcciones, eventos e historial de pedidos.
+- WinForms permite autenticación de administrador, consulta de módulos principales y formularios tipados para catálogo, imágenes, pedidos, inventario, eventos, inscripciones/resultados, cupones y cuentas.
+- La suite automatizada valida persistencia y flujos representativos en SQLite. MySQL97 local requiere credenciales que aún no están configuradas en `API/.env`; el servidor rechazó el acceso anónimo de `root`. Android se compila con Gradle y se instaló/arrancó en el AVD, pero no se verificó un flujo de datos móvil contra el backend con MySQL.
+- No se ha integrado una pasarela de pago externa; `SIMULATED` es el método definido por el esquema.
 
 ## 11. Documentación relacionada
 

@@ -9,6 +9,8 @@ from app.schemas.address import (
 )
 from app.schemas.user import UserRole
 from app.core.dependencies import get_current_user
+from app.database.store import SQLStore
+from app.models.entities import Address
 
 
 router = APIRouter(
@@ -21,8 +23,7 @@ router = APIRouter(
 # ALMACENAMIENTO TEMPORAL EN MEMORIA
 # ==========================================
 
-addresses = {}
-next_address_id = 1
+addresses = SQLStore(Address)
 
 
 # ==========================================
@@ -126,10 +127,7 @@ def create_address(
     address_data: AddressCreate,
     current_user: dict = Depends(get_current_user)
 ):
-    global next_address_id
-
     address = {
-        "id": next_address_id,
         "user_id": current_user["id"],
         "recipient_name": address_data.recipient_name,
         "phone": address_data.phone,
@@ -142,17 +140,16 @@ def create_address(
         "created_at": datetime.now()
     }
 
-    addresses[next_address_id] = address
+    addresses.add(address)
 
     # Si se solicita como predeterminada,
     # se desmarcan las anteriores del usuario.
     if address_data.is_default:
         set_default_address(
             current_user["id"],
-            next_address_id
+            address["id"]
         )
-
-    next_address_id += 1
+        address["is_default"] = True
 
     return address
 

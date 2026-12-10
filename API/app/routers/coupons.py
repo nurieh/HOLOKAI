@@ -3,6 +3,7 @@ from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
+from sqlalchemy import select
 
 from app.schemas.coupon import (
     CouponCreate,
@@ -13,6 +14,9 @@ from app.schemas.coupon import (
     CouponValidationResponse,
 )
 from app.core.dependencies import get_current_user, get_current_admin
+from app.database.store import SQLStore
+from app.models.entities import Coupon, CouponRedemption
+from app.database.connection import current_session
 
 
 router = APIRouter(
@@ -21,12 +25,10 @@ router = APIRouter(
 )
 
 
-# Almacenamiento temporal en memoria
-coupons = {}
-coupon_redemptions = {}
+# Persistencia SQL
+coupons = SQLStore(Coupon)
+coupon_redemptions = SQLStore(CouponRedemption)
 
-next_coupon_id = 1
-next_redemption_id = 1
 
 
 def register_coupon_redemption(
@@ -35,7 +37,6 @@ def register_coupon_redemption(
     order_id: int,
     discount: Decimal
 ):
-    global next_redemption_id
 
     coupon = coupons.get(coupon_id)
 
@@ -62,7 +63,6 @@ def register_coupon_redemption(
             )
 
     redemption = {
-        "id": next_redemption_id,
         "coupon_id": coupon_id,
         "user_id": user_id,
         "order_id": order_id,
@@ -70,10 +70,9 @@ def register_coupon_redemption(
         "redeemed_at": datetime.now()
     }
 
-    coupon_redemptions[next_redemption_id] = redemption
+    coupon_redemptions.add(redemption)
 
     coupon["used_count"] += 1
-    next_redemption_id += 1
 
     return redemption
 
@@ -103,6 +102,9 @@ def get_existing_coupon(coupon_id: int):
 
 
 def validate_coupon_rules(coupon: dict, user_id: int, purchase_amount: Decimal):
+    current_session().scalar(
+        select(Coupon).where(Coupon.id == coupon["id"]).with_for_update()
+    )
     now = datetime.now()
 
     start_date = normalize_datetime(coupon["start_date"])
@@ -164,7 +166,6 @@ def create_coupon(
     coupon_data: CouponCreate,
     current_admin=Depends(get_current_admin)
 ):
-    global next_coupon_id
 
     code = normalize_code(coupon_data.code)
 
@@ -197,7 +198,6 @@ def create_coupon(
         )
 
     new_coupon = {
-        "id": next_coupon_id,
         **coupon_data.model_dump(),
         "start_date": start_date,
         "end_date": end_date,
@@ -206,8 +206,7 @@ def create_coupon(
         "created_at": datetime.now()
     }
 
-    coupons[next_coupon_id] = new_coupon
-    next_coupon_id += 1
+    coupons.add(new_coupon)
 
     return new_coupon
 

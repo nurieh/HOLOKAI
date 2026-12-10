@@ -11,6 +11,8 @@ from app.schemas.cart_item import (
 from app.schemas.product import ProductStatus
 from app.schemas.user import UserRole
 from app.core.dependencies import get_current_user
+from app.database.store import SQLStore
+from app.models.entities import CartItem
 
 from app.routers.carts import carts
 from app.routers.products import products
@@ -21,9 +23,8 @@ router = APIRouter(
 )
 
 
-# Almacenamiento temporal en memoria
-cart_items = {}
-next_cart_item_id = 1
+# Persistencia SQL
+cart_items = SQLStore(CartItem)
 
 
 # Comprobar que el carrito existe y que el usuario tiene permiso
@@ -68,8 +69,6 @@ def add_cart_item(
     item_data: CartItemCreate,
     current_user: dict = Depends(get_current_user)
 ):
-    global next_cart_item_id
-
     cart = get_accessible_cart(cart_id, current_user)
     check_active_cart(cart)
 
@@ -116,15 +115,13 @@ def add_cart_item(
 
     # Crear una nueva línea del carrito
     new_item = {
-        "id": next_cart_item_id,
         "cart_id": cart_id,
         "product_id": item_data.product_id,
         "quantity": item_data.quantity,
         "created_at": datetime.now()
     }
 
-    cart_items[next_cart_item_id] = new_item
-    next_cart_item_id += 1
+    cart_items.add(new_item)
 
     return new_item
 

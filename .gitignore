@@ -1,0 +1,16 @@
+# Secretos locales
+**/.env
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+
+# .NET
+**/bin/
+**/obj/
+
+# Android/Gradle
+**/.gradle/
+**/build/
+**/local.properties

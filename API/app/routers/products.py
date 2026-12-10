@@ -12,8 +12,12 @@ from app.schemas.product import (
 )
 
 from app.core.dependencies import get_current_admin
+from app.database.connection import current_session
+from app.database.store import SQLStore
+from app.models.entities import Product, StockMovement
+from app.schemas.stock_movement import StockMovementType
 
-# Importamos temporalmente las categorías
+# Reutilizamos el almacén SQL de categorías.
 from app.routers.categories import categories as category_store
 
 
@@ -23,42 +27,7 @@ router = APIRouter(
 )
 
 
-# ==========================================
-# ALMACENAMIENTO TEMPORAL DE PRODUCTOS
-# ==========================================
-
-products = {
-    1: {
-        "id": 1,
-        "category_id": 1,
-        "name": "Pokemon: 151 Scarlet & Violet Ultra Premium Collection",
-        "sku": "POK-151",
-        "description": "Caja de colección Ultra Premium de la expansión 151 Scarlet & Violet de Pokemon TCG",
-        "price": Decimal("5.99"),
-        "stock": 25,
-        "status": ProductStatus.ACTIVE,
-        "is_featured": True,
-        "is_new": False,
-        "created_at": datetime.now(),
-        "updated_at": datetime.now()
-    },
-    2: {
-        "id": 2,
-        "category_id": 4,
-        "name": "Dragon Ball Super: Fusion World -Ultra Limit- Booster Box",
-        "sku": "DBS-001",
-        "description": "Lote de sobres de la expansión Fusion World -Ultra Limit- de Dragon Ball Super TCG",
-        "price": Decimal("4.99"),
-        "stock": 30,
-        "status": ProductStatus.ACTIVE,
-        "is_featured": False,
-        "is_new": True,
-        "created_at": datetime.now(),
-        "updated_at": datetime.now()
-    }
-}
-
-next_id = 3
+products = SQLStore(Product)
 
 
 # ==========================================
@@ -225,8 +194,6 @@ def create_product(
     current_admin: dict = Depends(get_current_admin)
 ):
 
-    global next_id
-
     # Comprobar categoría
     check_category(product.category_id)
 
@@ -237,15 +204,23 @@ def create_product(
     now = datetime.now()
 
     new_product = {
-        "id": next_id,
         **product.model_dump(),
         "created_at": now,
         "updated_at": now
     }
 
-    products[next_id] = new_product
+    products.add(new_product)
 
-    next_id += 1
+    if new_product["stock"] > 0:
+        current_session().add(StockMovement(
+            product_id=new_product["id"],
+            user_id=current_admin["id"],
+            movement_type=StockMovementType.ENTRY,
+            quantity=new_product["stock"],
+            previous_stock=0,
+            new_stock=new_product["stock"],
+            reason="Stock inicial del producto",
+        ))
 
     return new_product
 
@@ -298,8 +273,25 @@ def update_product(
             exclude_id=product_id
         )
 
+    previous_stock = existing_product["stock"]
+
     # Actualizar datos
     existing_product.update(updated_data)
+    if "stock" in updated_data and updated_data["stock"] != previous_stock:
+        new_stock = updated_data["stock"]
+        if new_stock == 0:
+            existing_product["status"] = ProductStatus.OUT_OF_STOCK
+        elif existing_product["status"] == ProductStatus.OUT_OF_STOCK:
+            existing_product["status"] = ProductStatus.ACTIVE
+        current_session().add(StockMovement(
+            product_id=product_id,
+            user_id=current_admin["id"],
+            movement_type=StockMovementType.ADJUSTMENT,
+            quantity=abs(new_stock - previous_stock),
+            previous_stock=previous_stock,
+            new_stock=new_stock,
+            reason="Ajuste de stock al editar el producto",
+        ))
     existing_product["updated_at"] = datetime.now()
 
     return existing_product
