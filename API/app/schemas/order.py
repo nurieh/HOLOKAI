@@ -57,6 +57,12 @@ class OrderCreate(BaseModel):
     province: str = Field(min_length=1, max_length=100)
     country: str = Field(default="España", max_length=100)
 
+    coupon_code: Optional[str] = Field(
+        default=None,
+        min_length=1,
+        max_length=50
+    )
+
 
 # ==========================================
 # ACTUALIZACIÓN DEL ESTADO

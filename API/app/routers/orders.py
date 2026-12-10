@@ -30,6 +30,12 @@ from app.core.dependencies import (
 
 from app.routers.products import products
 
+from app.routers.coupons import (
+    coupons,
+    validate_coupon_rules,
+    register_coupon_redemption
+)
+
 
 router = APIRouter(
     prefix="/orders",
@@ -197,6 +203,8 @@ def create_order(
     order_items = []
     subtotal = Decimal("0.00")
 
+    current_item_id = next_item_id
+
     for product_id, quantity in requested_quantities.items():
 
         product = selected_products[product_id]
@@ -205,7 +213,7 @@ def create_order(
         item_subtotal = unit_price * quantity
 
         order_item = {
-            "id": next_item_id,
+            "id": current_item_id,
             "order_id": next_order_id,
             "product_id": product_id,
             "product_name": product["name"],
@@ -218,23 +226,67 @@ def create_order(
         order_items.append(order_item)
 
         subtotal += item_subtotal
-        next_item_id += 1
+        current_item_id += 1
 
-    # Importes de momento sin descuentos ni gastos de envío
+    # ======================================
+    # VALIDAR Y APLICAR CUPÓN
+    # ======================================
+
+    coupon = None
+    coupon_id = None
     discount = Decimal("0.00")
+
+    if order_data.coupon_code is not None:
+
+        coupon_code = order_data.coupon_code.strip().upper()
+
+        coupon = next(
+            (
+                item for item in coupons.values()
+                if item["code"] == coupon_code
+            ),
+            None
+        )
+
+        if coupon is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="El código de cupón no existe"
+            )
+
+        # Comprueba estado, fechas, usos y compra mínima.
+        # También calcula el descuento correspondiente.
+        discount = validate_coupon_rules(
+            coupon,
+            current_user["id"],
+            subtotal
+        )
+
+        coupon_id = coupon["id"]
+
+    # ======================================
+    # CALCULAR TOTAL
+    # ======================================
+
     shipping_cost = Decimal("0.00")
     total = subtotal - discount + shipping_cost
 
-    # Descontar stock
+    # ======================================
+    # DESCONTAR STOCK
+    # ======================================
+
     for product_id, quantity in requested_quantities.items():
         selected_products[product_id]["stock"] -= quantity
 
-    # Crear pedido
+    # ======================================
+    # CREAR PEDIDO
+    # ======================================
+
     new_order = {
         "id": next_order_id,
         "order_number": generate_order_number(),
         "user_id": current_user["id"],
-        "coupon_id": None,
+        "coupon_id": coupon_id,
 
         "recipient_name": order_data.recipient_name,
         "phone": order_data.phone,
@@ -258,6 +310,22 @@ def create_order(
     }
 
     orders[next_order_id] = new_order
+
+    # Actualizar contador de artículos
+    next_item_id = current_item_id
+
+    # ======================================
+    # REGISTRAR CANJE DEL CUPÓN
+    # ======================================
+
+    if coupon is not None:
+        register_coupon_redemption(
+            coupon_id=coupon_id,
+            user_id=current_user["id"],
+            order_id=next_order_id,
+            discount=discount
+        )
+
     next_order_id += 1
 
     return new_order
