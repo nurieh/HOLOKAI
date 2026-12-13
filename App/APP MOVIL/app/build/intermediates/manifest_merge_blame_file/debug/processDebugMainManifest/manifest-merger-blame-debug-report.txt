@@ -1,0 +1,48 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="es.holokai.app"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="23"
+8-->INJECTED
+9        android:targetSdkVersion="35" />
+9-->INJECTED
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:70-131
+11-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:87-129
+12
+13    <application
+13-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:131-491
+14        android:debuggable="true"
+15        android:extractNativeLibs="false"
+15-->INJECTED
+16        android:label="HOLOKAI"
+16-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:238-261
+17        android:theme="@android:style/Theme.Material.NoActionBar"
+17-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:180-237
+18        android:usesCleartextTraffic="true" >
+18-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:144-179
+19        <activity
+19-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:262-477
+20            android:name="es.holokai.app.MainActivity"
+20-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:272-300
+21            android:exported="true" >
+21-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:301-324
+22            <intent-filter>
+22-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:325-466
+23                <action android:name="android.intent.action.MAIN" />
+23-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:340-391
+23-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:348-389
+24
+25                <category android:name="android.intent.category.LAUNCHER" />
+25-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:391-450
+25-->D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:401-448
+26            </intent-filter>
+27        </activity>
+28    </application>
+29
+30</manifest>

@@ -1,0 +1,58 @@
+-- Merging decision tree log ---
+manifest
+ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:1-502
+MERGED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:1-502
+INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml:1:1-131
+INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml:1:1-131
+INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml:1:1-131
+	package
+		INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml
+	android:versionName
+		INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml
+	android:versionCode
+		INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml
+	xmlns:android
+		ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:11-69
+uses-permission#android.permission.INTERNET
+ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:70-131
+	android:name
+		ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:87-129
+application
+ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:131-491
+MERGED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:131-491
+MERGED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:131-491
+INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml:1:70-120
+	android:extractNativeLibs
+		INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml
+	android:label
+		ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:238-261
+		ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:238-261
+	android:theme
+		ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:180-237
+		ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:180-237
+	android:usesCleartextTraffic
+		ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:144-179
+activity#es.holokai.app.MainActivity
+ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:262-477
+	android:exported
+		ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:301-324
+	android:name
+		ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:272-300
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:325-466
+action#android.intent.action.MAIN
+ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:340-391
+	android:name
+		ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:348-389
+category#android.intent.category.LAUNCHER
+ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:391-450
+	android:name
+		ADDED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\main\AndroidManifest.xml:1:401-448
+uses-sdk
+INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml
+INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP MOVIL\app\src\debug\AndroidManifest.xml

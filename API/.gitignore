@@ -1,1 +1,6 @@
 .env
+.env.mysql-test
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/

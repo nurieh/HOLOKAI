@@ -1,78 +1,48 @@
-
 from datetime import timedelta
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
-from fastapi import Depends
+from sqlalchemy import func
+from sqlalchemy.orm import Session
 
-from app.routers.users import users
-from app.core.security import verify_password, create_access_token
+from app.core.security import create_access_token, verify_password
 from app.core.config import ACCESS_TOKEN_EXPIRE_MINUTES
+from app.database.connection import get_db
+from app.models.user import User
+from app.schemas.user import UserRole, UserStatus
+
+router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
-router = APIRouter(
-    prefix="/auth",
-    tags=["Authentication"]
-)
-
-
-# Inicio de sesión
 @router.post("/login")
 def login(
-    form_data: OAuth2PasswordRequestForm = Depends()
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
 ):
-    # Normalizar el correo electrónico
     email = form_data.username.strip().lower()
-
-    # Buscar usuario por correo
-    user = next(
-        (
-            user for user in users.values()
-            if user["email"].lower() == email
-        ),
-        None
-    )
-
-    # Comprobar que existe y que la contraseña es correcta
-    if user is None or not verify_password(
-        form_data.password,
-        user["password_hash"]
-    ):
+    user = db.query(User).filter(func.lower(User.email) == email).first()
+    if user is None or not verify_password(form_data.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Correo electrónico o contraseña incorrectos",
-            headers={"WWW-Authenticate": "Bearer"}
+            headers={"WWW-Authenticate": "Bearer"},
         )
-
-    # Comprobar estado del usuario
-    if user["status"] != "ACTIVE":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="La cuenta no está activa"
-        )
-
-    # Crear token JWT
-    access_token_expires = timedelta(
-        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
-    )
+    if user.status != UserStatus.ACTIVE.value:
+        raise HTTPException(status_code=403, detail="La cuenta no está activa")
 
     access_token = create_access_token(
-        data={
-            "sub": str(user["id"]),
-            "role": user["role"].value
-        },
-        expires_delta=access_token_expires
+        data={"sub": str(user.id), "role": user.role},
+        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
     )
-
     return {
         "access_token": access_token,
         "token_type": "bearer",
         "user": {
-            "id": user["id"],
-            "first_name": user["first_name"],
-            "last_name": user["last_name"],
-            "email": user["email"],
-            "role": user["role"],
-            "status": user["status"]
-        }
+            "id": user.id,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "email": user.email,
+            "role": UserRole(user.role),
+            "status": UserStatus(user.status),
+        },
     }

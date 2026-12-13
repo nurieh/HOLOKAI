@@ -4,7 +4,7 @@ from decimal import Decimal
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 
 # Estados permitidos para los productos
@@ -25,6 +25,13 @@ class ProductBase(BaseModel):
     status: ProductStatus = ProductStatus.ACTIVE
     is_featured: bool = False
     is_new: bool = False
+
+    @field_validator("sku", mode="before")
+    @classmethod
+    def normalize_sku(cls, value):
+        # MySQL's products.sku collation is case-insensitive. Canonicalizing
+        # before validation keeps API and desktop duplicate checks consistent.
+        return value.strip().upper() if isinstance(value, str) else value
 
 
 # Crear producto
@@ -57,6 +64,11 @@ class ProductUpdate(BaseModel):
     is_featured: Optional[bool] = None
     is_new: Optional[bool] = None
 
+    @field_validator("sku", mode="before")
+    @classmethod
+    def normalize_sku(cls, value):
+        return value.strip().upper() if isinstance(value, str) else value
+
 
 # Respuesta de la API
 class ProductResponse(ProductBase):
@@ -65,3 +77,10 @@ class ProductResponse(ProductBase):
     updated_at: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
+
+    @field_validator("is_featured", "is_new", mode="before")
+    @classmethod
+    def nullable_database_flags_to_false(cls, value):
+        # These columns are nullable in the existing MySQL schema, while the
+        # public API has always exposed both flags as booleans.
+        return False if value is None else value

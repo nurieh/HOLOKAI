@@ -85,6 +85,7 @@ HOLOKAI/
 |---|---|
 | `API/` | Contiene el desarrollo de la API REST. |
 | `App/` | Agrupa las aplicaciones móvil y de escritorio. |
+| `ENTREGA/` | APK, publicación Windows x64 y guía de demostración. |
 | `BBDD/` | Incluye la documentación relacionada con la base de datos. |
 | `DOCUMENTACION/` | Contiene la memoria, presentación y pruebas del proyecto. |
 | `resources/` | Recursos utilizados durante el desarrollo. |
@@ -147,5 +148,21 @@ HOLOKAI es un proyecto académico desarrollado como parte del ciclo formativo de
 Su desarrollo abarca diferentes fases del ciclo de vida del software: análisis de requisitos, diseño de interfaces, modelado de datos, desarrollo de servicios, integración y pruebas.
 
 ---
+
+## Preparar la demostración local
+
+Los pasos y las comprobaciones de entrega están en [`ENTREGA/DOCUMENTACION/README.md`](ENTREGA/DOCUMENTACION/README.md). La base `holokai` recibió cinco categorías, diez productos, imágenes remotas de referencia y movimientos iniciales de stock. Para terminar el conjunto, crea primero el ADMIN desde el bootstrap interactivo y vuelve a ejecutar el seed para añadir los tres torneos.
+
+Desde PowerShell:
+
+```powershell
+Set-Location 'D:\2DAM\PROYECTO GUIADO\HOLOKAI\API'
+.\.venv\Scripts\python.exe .\bootstrap_admin.py
+.\.venv\Scripts\python.exe .\seed_demo_data.py
+```
+
+El bootstrap pide email y contraseña sin mostrarlos, aplica el hash del registro normal y se niega si ya existe un administrador. No hay credenciales predeterminadas. Configura `API\.env` localmente y no distribuyas ese archivo. Android de emulador usa `10.0.2.2:8000`; WinForms usa `127.0.0.1:8000`.
+
+**Estado real:** la prueba automatizada valida el seed repetible y el hash en una base SQLite temporal. MySQL ya contiene 5 categorías, 10 productos, 2 imágenes y 10 movimientos; el login admin y WinForms autenticado esperan que el operador ejecute el bootstrap. Los tres torneos también quedan pendientes hasta entonces.
 
 **HOLOKAI**

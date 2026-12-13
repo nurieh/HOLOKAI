@@ -1,0 +1,1515 @@
+{
+  "addresses": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "user_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "recipient_name",
+        "type": "VARCHAR(160)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "phone",
+        "type": "VARCHAR(25)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "street",
+        "type": "VARCHAR(220)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "city",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "postal_code",
+        "type": "VARCHAR(15)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "province",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "country",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "default": "'España'"
+      },
+      {
+        "name": "is_default",
+        "type": "TINYINT",
+        "nullable": true,
+        "default": "'0'"
+      },
+      {
+        "name": "default_user_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_addresses_user_id",
+        "unique": false,
+        "columns": [
+          "user_id"
+        ]
+      },
+      {
+        "name": "uk_addresses_one_default",
+        "unique": true,
+        "columns": [
+          "default_user_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_addresses_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "table": "users",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "cart_items": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "cart_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "product_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_cart_items_product_id",
+        "unique": false,
+        "columns": [
+          "product_id"
+        ]
+      },
+      {
+        "name": "uk_cart_items_cart_product",
+        "unique": true,
+        "columns": [
+          "cart_id",
+          "product_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_cart_items_cart_id",
+        "columns": [
+          "cart_id"
+        ],
+        "table": "carts",
+        "ref_columns": [
+          "id"
+        ]
+      },
+      {
+        "name": "fk_cart_items_product_id",
+        "columns": [
+          "product_id"
+        ],
+        "table": "products",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "carts": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "user_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "status",
+        "type": "ENUM",
+        "nullable": true,
+        "default": "'ACTIVE'"
+      },
+      {
+        "name": "active_user_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_carts_user_id",
+        "unique": false,
+        "columns": [
+          "user_id"
+        ]
+      },
+      {
+        "name": "uk_carts_active_user",
+        "unique": true,
+        "columns": [
+          "active_user_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_carts_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "table": "users",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "categories": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "description",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "image_url",
+        "type": "VARCHAR(500)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "parent_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "is_active",
+        "type": "TINYINT",
+        "nullable": true,
+        "default": "'1'"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_categories_parent_id",
+        "unique": false,
+        "columns": [
+          "parent_id"
+        ]
+      },
+      {
+        "name": "uk_categories_name",
+        "unique": true,
+        "columns": [
+          "name"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_categories_parent_id",
+        "columns": [
+          "parent_id"
+        ],
+        "table": "categories",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "coupon_redemptions": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "coupon_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "user_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "order_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "discount_applied",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "redeemed_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_coupon_redemptions_user_id",
+        "unique": false,
+        "columns": [
+          "user_id"
+        ]
+      },
+      {
+        "name": "uk_coupon_redemptions_coupon_user",
+        "unique": true,
+        "columns": [
+          "coupon_id",
+          "user_id"
+        ]
+      },
+      {
+        "name": "uk_coupon_redemptions_order",
+        "unique": true,
+        "columns": [
+          "order_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_coupon_redemptions_coupon_id",
+        "columns": [
+          "coupon_id"
+        ],
+        "table": "coupons",
+        "ref_columns": [
+          "id"
+        ]
+      },
+      {
+        "name": "fk_coupon_redemptions_order_id",
+        "columns": [
+          "order_id"
+        ],
+        "table": "orders",
+        "ref_columns": [
+          "id"
+        ]
+      },
+      {
+        "name": "fk_coupon_redemptions_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "table": "users",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "coupons": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "code",
+        "type": "VARCHAR(50)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "description",
+        "type": "VARCHAR(255)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "discount_type",
+        "type": "ENUM",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "discount_value",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "min_purchase",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": "'0.00'"
+      },
+      {
+        "name": "max_uses",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "used_count",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": "'0'"
+      },
+      {
+        "name": "start_date",
+        "type": "DATETIME",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "end_date",
+        "type": "DATETIME",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "is_active",
+        "type": "TINYINT",
+        "nullable": true,
+        "default": "'1'"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "uk_coupons_code",
+        "unique": true,
+        "columns": [
+          "code"
+        ]
+      }
+    ],
+    "foreign_keys": []
+  },
+  "event_registrations": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "event_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "user_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "registration_date",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "name": "status",
+        "type": "ENUM",
+        "nullable": true,
+        "default": "'CONFIRMED'"
+      },
+      {
+        "name": "payment_status",
+        "type": "ENUM",
+        "nullable": true,
+        "default": "'NOT_REQUIRED'"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_event_registrations_user_id",
+        "unique": false,
+        "columns": [
+          "user_id"
+        ]
+      },
+      {
+        "name": "uk_event_registrations_event_user",
+        "unique": true,
+        "columns": [
+          "event_id",
+          "user_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_event_registrations_event_id",
+        "columns": [
+          "event_id"
+        ],
+        "table": "events",
+        "ref_columns": [
+          "id"
+        ]
+      },
+      {
+        "name": "fk_event_registrations_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "table": "users",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "event_results": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "event_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "user_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "position",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "points",
+        "type": "DECIMAL(8, 2)",
+        "nullable": true,
+        "default": "'0.00'"
+      },
+      {
+        "name": "prize",
+        "type": "VARCHAR(180)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "notes",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "uk_event_results_event_position",
+        "unique": true,
+        "columns": [
+          "event_id",
+          "position"
+        ]
+      },
+      {
+        "name": "uk_event_results_event_user",
+        "unique": true,
+        "columns": [
+          "event_id",
+          "user_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_event_results_registration",
+        "columns": [
+          "event_id",
+          "user_id"
+        ],
+        "table": "event_registrations",
+        "ref_columns": [
+          "event_id",
+          "user_id"
+        ]
+      }
+    ]
+  },
+  "events": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "title",
+        "type": "VARCHAR(180)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "description",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "event_type",
+        "type": "ENUM",
+        "nullable": true,
+        "default": "'TOURNAMENT'"
+      },
+      {
+        "name": "game_name",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "image_url",
+        "type": "VARCHAR(500)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "location",
+        "type": "VARCHAR(220)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "event_date",
+        "type": "DATETIME",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "end_date",
+        "type": "DATETIME",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "max_participants",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "entry_fee",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": "'0.00'"
+      },
+      {
+        "name": "prize_description",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "status",
+        "type": "ENUM",
+        "nullable": true,
+        "default": "'DRAFT'"
+      },
+      {
+        "name": "created_by",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_events_created_by",
+        "unique": false,
+        "columns": [
+          "created_by"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_events_created_by",
+        "columns": [
+          "created_by"
+        ],
+        "table": "users",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "favorites": {
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "product_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_favorites_product_id",
+        "unique": false,
+        "columns": [
+          "product_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_favorites_product_id",
+        "columns": [
+          "product_id"
+        ],
+        "table": "products",
+        "ref_columns": [
+          "id"
+        ]
+      },
+      {
+        "name": "fk_favorites_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "table": "users",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "order_items": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "order_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "product_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "product_name",
+        "type": "VARCHAR(180)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "product_sku",
+        "type": "VARCHAR(80)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "unit_price",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "subtotal",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": null
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_order_items_order_id",
+        "unique": false,
+        "columns": [
+          "order_id"
+        ]
+      },
+      {
+        "name": "fk_order_items_product_id",
+        "unique": false,
+        "columns": [
+          "product_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_order_items_order_id",
+        "columns": [
+          "order_id"
+        ],
+        "table": "orders",
+        "ref_columns": [
+          "id"
+        ]
+      },
+      {
+        "name": "fk_order_items_product_id",
+        "columns": [
+          "product_id"
+        ],
+        "table": "products",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "orders": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "order_number",
+        "type": "VARCHAR(40)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "user_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "coupon_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "recipient_name",
+        "type": "VARCHAR(160)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "phone",
+        "type": "VARCHAR(25)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "street",
+        "type": "VARCHAR(220)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "city",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "postal_code",
+        "type": "VARCHAR(15)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "province",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "country",
+        "type": "VARCHAR(100)",
+        "nullable": true,
+        "default": "'España'"
+      },
+      {
+        "name": "subtotal",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "discount",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": "'0.00'"
+      },
+      {
+        "name": "shipping_cost",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": "'0.00'"
+      },
+      {
+        "name": "total",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "status",
+        "type": "ENUM",
+        "nullable": true,
+        "default": "'PENDING'"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_orders_coupon_id",
+        "unique": false,
+        "columns": [
+          "coupon_id"
+        ]
+      },
+      {
+        "name": "fk_orders_user_id",
+        "unique": false,
+        "columns": [
+          "user_id"
+        ]
+      },
+      {
+        "name": "uk_orders_order_number",
+        "unique": true,
+        "columns": [
+          "order_number"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_orders_coupon_id",
+        "columns": [
+          "coupon_id"
+        ],
+        "table": "coupons",
+        "ref_columns": [
+          "id"
+        ]
+      },
+      {
+        "name": "fk_orders_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "table": "users",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "payments": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "order_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "payment_method",
+        "type": "ENUM",
+        "nullable": true,
+        "default": "'SIMULATED'"
+      },
+      {
+        "name": "amount",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "status",
+        "type": "ENUM",
+        "nullable": true,
+        "default": "'PENDING'"
+      },
+      {
+        "name": "transaction_reference",
+        "type": "VARCHAR(120)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_payments_order_id",
+        "unique": false,
+        "columns": [
+          "order_id"
+        ]
+      },
+      {
+        "name": "uk_payments_transaction_reference",
+        "unique": true,
+        "columns": [
+          "transaction_reference"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_payments_order_id",
+        "columns": [
+          "order_id"
+        ],
+        "table": "orders",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "product_images": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "product_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "image_url",
+        "type": "VARCHAR(500)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "is_main",
+        "type": "TINYINT",
+        "nullable": true,
+        "default": "'0'"
+      },
+      {
+        "name": "main_product_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "position",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": "'0'"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_product_images_product_id",
+        "unique": false,
+        "columns": [
+          "product_id"
+        ]
+      },
+      {
+        "name": "uk_product_images_main",
+        "unique": true,
+        "columns": [
+          "main_product_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_product_images_product_id",
+        "columns": [
+          "product_id"
+        ],
+        "table": "products",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "products": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "category_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(180)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "sku",
+        "type": "VARCHAR(80)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "description",
+        "type": "TEXT",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "price",
+        "type": "DECIMAL(10, 2)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "stock",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": "'0'"
+      },
+      {
+        "name": "status",
+        "type": "ENUM",
+        "nullable": true,
+        "default": "'ACTIVE'"
+      },
+      {
+        "name": "is_featured",
+        "type": "TINYINT",
+        "nullable": true,
+        "default": "'0'"
+      },
+      {
+        "name": "is_new",
+        "type": "TINYINT",
+        "nullable": true,
+        "default": "'0'"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_products_category_id",
+        "unique": false,
+        "columns": [
+          "category_id"
+        ]
+      },
+      {
+        "name": "uk_products_sku",
+        "unique": true,
+        "columns": [
+          "sku"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_products_category_id",
+        "columns": [
+          "category_id"
+        ],
+        "table": "categories",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "stock_movements": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "product_id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "user_id",
+        "type": "BIGINT",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "movement_type",
+        "type": "ENUM",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "previous_stock",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "new_stock",
+        "type": "INTEGER",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "reason",
+        "type": "VARCHAR(255)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "fk_stock_movements_product_id",
+        "unique": false,
+        "columns": [
+          "product_id"
+        ]
+      },
+      {
+        "name": "fk_stock_movements_user_id",
+        "unique": false,
+        "columns": [
+          "user_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "name": "fk_stock_movements_product_id",
+        "columns": [
+          "product_id"
+        ],
+        "table": "products",
+        "ref_columns": [
+          "id"
+        ]
+      },
+      {
+        "name": "fk_stock_movements_user_id",
+        "columns": [
+          "user_id"
+        ],
+        "table": "users",
+        "ref_columns": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "users": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "BIGINT",
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "first_name",
+        "type": "VARCHAR(80)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "last_name",
+        "type": "VARCHAR(120)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "email",
+        "type": "VARCHAR(190)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "password_hash",
+        "type": "VARCHAR(255)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "phone",
+        "type": "VARCHAR(25)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "avatar_url",
+        "type": "VARCHAR(500)",
+        "nullable": true,
+        "default": null
+      },
+      {
+        "name": "role",
+        "type": "ENUM",
+        "nullable": true,
+        "default": "'CUSTOMER'"
+      },
+      {
+        "name": "status",
+        "type": "ENUM",
+        "nullable": true,
+        "default": "'ACTIVE'"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP",
+        "nullable": true,
+        "default": "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "uk_users_email",
+        "unique": true,
+        "columns": [
+          "email"
+        ]
+      }
+    ],
+    "foreign_keys": []
+  }
+}

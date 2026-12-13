@@ -1,4 +1,7 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from app.database.connection import engine
 from app.routers import (
     products,
     categories,
@@ -14,11 +17,19 @@ from app.routers import (
     favorites,
     coupons
 )
+from app.routers.stock_movements import router as stock_movements_router
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+    engine.dispose()
+
 
 app = FastAPI(
     title="HOLOKAI API",
     description="API REST para la plataforma HOLOKAI",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.include_router(products.router, prefix="/api/v1")
@@ -34,6 +45,8 @@ app.include_router(carts.router, prefix="/api/v1")
 app.include_router(cart_items.router, prefix="/api/v1")
 app.include_router(favorites.router, prefix="/api/v1")
 app.include_router(coupons.router, prefix="/api/v1")
+app.include_router(events.admin_results_router, prefix="/api/v1")
+app.include_router(stock_movements_router, prefix="/api/v1")
 
 @app.get("/")
 def home():

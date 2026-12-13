@@ -12,14 +12,22 @@ from sqlalchemy import (
     TIMESTAMP,
     text
 )
+from sqlalchemy.dialects import mysql
 
 from app.database.connection import Base
+
+UNSIGNED_BIGINT = (
+    BigInteger()
+    .with_variant(mysql.BIGINT(unsigned=True), "mysql")
+    .with_variant(Integer, "sqlite")
+)
+UNSIGNED_INTEGER = Integer().with_variant(mysql.INTEGER(unsigned=True), "mysql")
 
 
 class Event(Base):
     __tablename__ = "events"
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(UNSIGNED_BIGINT, primary_key=True, autoincrement=True)
 
     title = Column(String(180), nullable=False)
     description = Column(Text, nullable=True)
@@ -37,7 +45,7 @@ class Event(Base):
     event_date = Column(DateTime, nullable=False)
     end_date = Column(DateTime, nullable=True)
 
-    max_participants = Column(Integer, nullable=False)
+    max_participants = Column(UNSIGNED_INTEGER, nullable=False)
     entry_fee = Column(Numeric(10, 2), nullable=False, default=0.00)
 
     prize_description = Column(Text, nullable=True)
@@ -49,8 +57,13 @@ class Event(Base):
     )
 
     created_by = Column(
-        BigInteger,
-        ForeignKey("users.id", onupdate="CASCADE", ondelete="RESTRICT"),
+        UNSIGNED_BIGINT,
+        ForeignKey(
+            "users.id",
+            onupdate="CASCADE",
+            ondelete="RESTRICT",
+            name="fk_events_created_by",
+        ),
         nullable=False
     )
 
@@ -64,5 +77,5 @@ class Event(Base):
         TIMESTAMP,
         nullable=False,
         server_default=text("CURRENT_TIMESTAMP"),
-        server_onupdate=text("CURRENT_TIMESTAMP")
+        server_onupdate=text("CURRENT_TIMESTAMP"),
     )

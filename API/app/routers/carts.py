@@ -1,190 +1,109 @@
-
-from datetime import datetime
-
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import Session
 
-from app.schemas.cart import CartResponse, CartStatus, CartCheckout
-from app.core.dependencies import get_current_user, get_current_admin
+from app.core.dependencies import get_current_user
+from app.database.connection import get_db
+from app.models.cart import Cart
+from app.models.cart_item import CartItem
+from app.models.order import OrderItem
+from app.models.product import Product
+from app.routers.orders import _create_order
+from app.schemas.cart import CartCheckout, CartResponse, CartStatus
+from app.schemas.order import OrderCreate, OrderItemCreate, OrderResponse
+from app.schemas.user import UserRole
 
-from app.schemas.order import (
-    OrderCreate,
-    OrderItemCreate,
-    OrderResponse
-)
-
-from app.routers.orders import create_order
-
-
-router = APIRouter(
-    prefix="/carts",
-    tags=["Carts"]
-)
+router = APIRouter(prefix="/carts", tags=["Carts"])
 
 
-# Almacenamiento temporal en memoria
-carts = {}
-next_cart_id = 1
+def _commit(db: Session) -> None:
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="El carrito infringe una restricción de datos") from exc
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Error al guardar el carrito") from exc
 
 
-# Crear un carrito activo
-@router.post("/", response_model=CartResponse, status_code=status.HTTP_201_CREATED)
-def create_cart(current_user: dict = Depends(get_current_user)):
-    global next_cart_id
-
-    # Comprobar si el usuario ya tiene un carrito activo
-    for cart in carts.values():
-        if (
-            cart["user_id"] == current_user["id"]
-            and cart["status"] == CartStatus.ACTIVE
-        ):
-            return cart
-
-    now = datetime.now()
-
-    cart = {
-        "id": next_cart_id,
-        "user_id": current_user["id"],
-        "status": CartStatus.ACTIVE,
-        "created_at": now,
-        "updated_at": now
-    }
-
-    carts[next_cart_id] = cart
-    next_cart_id += 1
-
-    return cart
-
-
-# Consultar el carrito activo del usuario
-@router.get("/me", response_model=CartResponse)
-def get_my_cart(current_user: dict = Depends(get_current_user)):
-    for cart in carts.values():
-        if (
-            cart["user_id"] == current_user["id"]
-            and cart["status"] == CartStatus.ACTIVE
-        ):
-            return cart
-
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail="No active cart found"
-    )
-
-
-# Consultar el historial de carritos del usuario
-@router.get("/history", response_model=list[CartResponse])
-def get_cart_history(current_user: dict = Depends(get_current_user)):
-    history = [
-        cart
-        for cart in carts.values()
-        if (
-            cart["user_id"] == current_user["id"]
-            and cart["status"] != CartStatus.ACTIVE
-        )
-    ]
-
-    return sorted(
-        history,
-        key=lambda cart: cart["created_at"],
-        reverse=True
-    )
-
-
-# Consultar un carrito por su ID
-@router.get("/{cart_id}", response_model=CartResponse)
-def get_cart(
-    cart_id: int,
-    current_user: dict = Depends(get_current_user)
-):
-    cart = carts.get(cart_id)
-
+def _accessible_cart(db: Session, cart_id: int, user: dict, *, for_update: bool = False) -> Cart:
+    query = db.query(Cart).filter(Cart.id == cart_id)
+    if for_update:
+        # Serialize checkout requests for the same cart. The lock is held until
+        # the order, stock movements and cart status are committed together.
+        query = query.with_for_update()
+    cart = query.first()
     if cart is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Cart not found"
-        )
-
-    if (
-        cart["user_id"] != current_user["id"]
-        and current_user["role"] != "ADMIN"
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not have permission to access this cart"
-        )
-
+        raise HTTPException(status_code=404, detail="Cart not found")
+    if cart.user_id != user["id"] and user["role"] != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="You do not have permission to access this cart")
     return cart
 
 
-# Finalizar compra y convertir carrito en pedido
-@router.post(
-    "/{cart_id}/checkout",
-    response_model=OrderResponse,
-    status_code=status.HTTP_201_CREATED
-)
+def _check_active(cart: Cart) -> None:
+    if cart.status != CartStatus.ACTIVE.value:
+        raise HTTPException(status_code=400, detail="Cannot modify an inactive cart")
+
+
+@router.post("/", response_model=CartResponse, status_code=status.HTTP_201_CREATED)
+def create_cart(db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    cart = db.query(Cart).filter(Cart.user_id == current_user["id"], Cart.status == CartStatus.ACTIVE.value).first()
+    if cart is not None:
+        return cart
+    cart = Cart(user_id=current_user["id"], status=CartStatus.ACTIVE.value)
+    db.add(cart)
+    _commit(db)
+    db.refresh(cart)
+    return cart
+
+
+@router.get("/me", response_model=CartResponse)
+def get_my_cart(db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    cart = db.query(Cart).filter(Cart.user_id == current_user["id"], Cart.status == CartStatus.ACTIVE.value).first()
+    if cart is None:
+        raise HTTPException(status_code=404, detail="No active cart found")
+    return cart
+
+
+@router.get("/history", response_model=list[CartResponse])
+def get_cart_history(db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    return db.query(Cart).filter(
+        Cart.user_id == current_user["id"], Cart.status != CartStatus.ACTIVE.value
+    ).order_by(Cart.created_at.desc(), Cart.id.desc()).all()
+
+
+@router.get("/{cart_id}", response_model=CartResponse)
+def get_cart(cart_id: int, db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    return _accessible_cart(db, cart_id, current_user)
+
+
+@router.post("/{cart_id}/checkout", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
 def checkout_cart(
     cart_id: int,
     checkout_data: CartCheckout,
-    current_user: dict = Depends(get_current_user)
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
 ):
-    # Comprobar que el carrito existe
-    cart = carts.get(cart_id)
-
-    if cart is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Cart not found"
-        )
-
-    # El carrito debe pertenecer al usuario autenticado
-    if cart["user_id"] != current_user["id"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You do not have permission to checkout this cart"
-        )
-
-    # Comprobar que el carrito está activo
-    if cart["status"] != CartStatus.ACTIVE:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This cart is not active"
-        )
-
-    # Obtener los artículos del carrito
-    from app.routers.cart_items import cart_items
-
-    selected_items = [
-        item
-        for item in cart_items.values()
-        if item["cart_id"] == cart_id
-    ]
-
-    if not selected_items:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Cannot checkout an empty cart"
-        )
-
-    # Preparar los productos para la creación del pedido
-    order_items = [
-        OrderItemCreate(
-            product_id=item["product_id"],
-            quantity=item["quantity"]
-        )
-        for item in selected_items
-    ]
-
-    # Construir los datos del pedido, incluyendo el cupón
-    order_data = OrderCreate(
-        items=order_items,
-        **checkout_data.model_dump()
+    cart = _accessible_cart(db, cart_id, current_user, for_update=True)
+    _check_active(cart)
+    rows = db.query(CartItem).filter(CartItem.cart_id == cart.id).order_by(CartItem.id).all()
+    if not rows:
+        raise HTTPException(status_code=400, detail="Cannot checkout an empty cart")
+    payload = OrderCreate(
+        items=[OrderItemCreate(product_id=item.product_id, quantity=item.quantity) for item in rows],
+        **checkout_data.model_dump(),
     )
-
-    # Reutilizar la función existente de creación de pedidos
-    new_order = create_order(order_data, current_user)
-
-    # Convertir el carrito después de crear correctamente el pedido
-    cart["status"] = CartStatus.CONVERTED
-    cart["updated_at"] = datetime.now()
-
-    return new_order
+    try:
+        order = _create_order(payload, current_user, db, commit=False)
+        cart.status = CartStatus.CONVERTED.value
+        db.commit()
+        db.refresh(order)
+        order.items
+        return order
+    except HTTPException:
+        db.rollback()
+        raise
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Error al finalizar el carrito") from exc

@@ -1,166 +1,98 @@
-
-from fastapi import APIRouter, HTTPException, status, Depends
-
-from app.schemas.category import (
-    CategoryCreate,
-    CategoryUpdate,
-    CategoryResponse
-)
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_admin
+from app.database.connection import get_db
+from app.models.category import Category
+from app.schemas.category import CategoryCreate, CategoryResponse, CategoryUpdate
 
-router = APIRouter(
-    prefix="/categories",
-    tags=["Categories"]
-)
-
-# DATOS TEMPORALES PARA REALIZAR PRUEBAS
-categories = {
-    1: {
-        "id": 1,
-        "name": "Pokémon",
-        "description": "Productos y cartas de Pokémon",
-        "is_active": True
-    },
-    2: {
-        "id": 2,
-        "name": "Yu-Gi-Oh!",
-        "description": "Productos y cartas de Yu-Gi-Oh!",
-        "is_active": True
-    },
-    3: {
-        "id": 3,
-        "name": "Magic: The Gathering",
-        "description": "Productos y cartas de Magic",
-        "is_active": True
-    },
-    4: {
-        "id": 4,
-        "name": "Dragon Ball",
-        "description": "Productos y cartas de Dragon Ball",
-        "is_active": True
-    }
-}
-
-next_id = 4
+router = APIRouter(prefix="/categories", tags=["Categories"])
 
 
-# GET: Listar todas las categorías
-@router.get("/", response_model=list[CategoryResponse])
-def get_categories():
-    return [
-        category for category in categories.values()
-        if category["is_active"]
-    ]
-
-
-# GET: Consultar una categoría
-@router.get("/{category_id}", response_model=CategoryResponse)
-def get_category(category_id: int):
-
-    category = categories.get(category_id)
-
-    if not category or not category["is_active"]:
+def _commit(db: Session) -> None:
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Categoría no encontrada"
-        )
+            status_code=409,
+            detail="El nombre ya existe o hay productos asociados a la categoría",
+        ) from exc
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Error al guardar la categoría") from exc
 
-    return category
+
+def _active_category(db: Session, category_id: int) -> Category:
+    row = db.get(Category, category_id)
+    if row is None or not row.is_active:
+        raise HTTPException(status_code=404, detail="Categoría no encontrada")
+    return row
 
 
-# POST: Crear una categoría
-@router.post(
-    "/",
-    response_model=CategoryResponse,
-    status_code=status.HTTP_201_CREATED
-)
+def _check_name(db: Session, name: str, exclude_id: int | None = None) -> None:
+    query = db.query(Category).filter(Category.name == name)
+    if exclude_id is not None:
+        query = query.filter(Category.id != exclude_id)
+    if query.first() is not None:
+        raise HTTPException(status_code=409, detail="Ya existe una categoría con ese nombre")
+
+
+@router.get("/", response_model=list[CategoryResponse])
+def get_categories(db: Session = Depends(get_db)):
+    return db.query(Category).filter(Category.is_active.is_(True)).order_by(Category.id).all()
+
+
+@router.get("/{category_id}", response_model=CategoryResponse)
+def get_category(category_id: int, db: Session = Depends(get_db)):
+    return _active_category(db, category_id)
+
+
+@router.post("/", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
 def create_category(
     category: CategoryCreate,
-    current_admin: dict = Depends(get_current_admin)
+    db: Session = Depends(get_db),
+    current_admin: dict = Depends(get_current_admin),
 ):
-
-    global next_id
-
-    # Comprobar que no exista otra categoría con el mismo nombre
-    for existing_category in categories.values():
-        if (
-            existing_category["name"].lower() == category.name.lower()
-            and existing_category["is_active"]
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Ya existe una categoría con ese nombre"
-            )
-
-    new_category = {
-        "id": next_id,
-        **category.model_dump(),
-        "is_active": True
-    }
-
-    categories[next_id] = new_category
-    next_id += 1
-
-    return new_category
+    _check_name(db, category.name)
+    if category.parent_id is not None and db.get(Category, category.parent_id) is None:
+        raise HTTPException(status_code=400, detail="La categoría padre no existe")
+    row = Category(**category.model_dump(), is_active=True)
+    db.add(row)
+    _commit(db)
+    db.refresh(row)
+    return row
 
 
-# PUT: Modificar una categoría
-@router.put(
-    "/{category_id}",
-    response_model=CategoryResponse
-)
+@router.put("/{category_id}", response_model=CategoryResponse)
 def update_category(
     category_id: int,
     category: CategoryUpdate,
-    current_admin: dict = Depends(get_current_admin)
+    db: Session = Depends(get_db),
+    current_admin: dict = Depends(get_current_admin),
 ):
-
-    existing_category = categories.get(category_id)
-
-    if not existing_category or not existing_category["is_active"]:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Categoría no encontrada"
-        )
-
-    updated_data = category.model_dump(exclude_unset=True)
-
-    if "name" in updated_data:
-        for other_id, other_category in categories.items():
-            if (
-                other_id != category_id
-                and other_category["is_active"]
-                and other_category["name"].lower()
-                == updated_data["name"].lower()
-            ):
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail="Ya existe otra categoría con ese nombre"
-                )
-
-    existing_category.update(updated_data)
-
-    return existing_category
+    row = _active_category(db, category_id)
+    changes = category.model_dump(exclude_unset=True)
+    if "name" in changes and changes["name"] is not None:
+        _check_name(db, changes["name"], exclude_id=category_id)
+    if "parent_id" in changes and changes["parent_id"] is not None:
+        if changes["parent_id"] == category_id or db.get(Category, changes["parent_id"]) is None:
+            raise HTTPException(status_code=400, detail="La categoría padre indicada no es válida")
+    for field, value in changes.items():
+        setattr(row, field, value)
+    _commit(db)
+    db.refresh(row)
+    return row
 
 
-# DELETE: Desactivar una categoría
 @router.delete("/{category_id}")
 def delete_category(
     category_id: int,
-    current_admin: dict = Depends(get_current_admin)
+    db: Session = Depends(get_db),
+    current_admin: dict = Depends(get_current_admin),
 ):
-
-    category = categories.get(category_id)
-
-    if not category or not category["is_active"]:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Categoría no encontrada"
-        )
-
-    category["is_active"] = False
-
-    return {
-        "message": "Categoría desactivada correctamente"
-    }
+    row = _active_category(db, category_id)
+    row.is_active = False
+    _commit(db)
+    return {"message": "Categoría desactivada correctamente"}

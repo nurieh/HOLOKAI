@@ -1,0 +1,15 @@
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\bin\Release\net8.0-windows\Holokai.Admin.exe
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\bin\Release\net8.0-windows\Holokai.Admin.deps.json
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\bin\Release\net8.0-windows\Holokai.Admin.runtimeconfig.json
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\bin\Release\net8.0-windows\Holokai.Admin.dll
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\bin\Release\net8.0-windows\Holokai.Admin.pdb
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\obj\Release\net8.0-windows\Holokai.Admin.GeneratedMSBuildEditorConfig.editorconfig
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\obj\Release\net8.0-windows\Holokai.Admin.AssemblyInfoInputs.cache
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\obj\Release\net8.0-windows\Holokai.Admin.AssemblyInfo.cs
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\obj\Release\net8.0-windows\Holokai.Admin.csproj.CoreCompileInputs.cache
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\obj\Release\net8.0-windows\Holokai.Admin.sourcelink.json
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\obj\Release\net8.0-windows\Holokai.Admin.dll
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\obj\Release\net8.0-windows\refint\Holokai.Admin.dll
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\obj\Release\net8.0-windows\Holokai.Admin.pdb
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\obj\Release\net8.0-windows\Holokai.Admin.genruntimeconfig.cache
+D:\2DAM\PROYECTO GUIADO\HOLOKAI\App\APP DESKTOP\obj\Release\net8.0-windows\ref\Holokai.Admin.dll
