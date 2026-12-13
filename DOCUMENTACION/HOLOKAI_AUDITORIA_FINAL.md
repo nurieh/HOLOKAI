@@ -227,3 +227,10 @@ Cambios visuales de esta fase: orden del destacado antes de categorías en Inici
 | Flujos integrales | Interfaz + API + MySQL | Pendientes: no se pudo autenticar contra una instancia de prueba con permisos, y no se recorrieron todos los flujos manuales. |
 
 El seed define **29 productos, 5 eventos, 6 resultados, 8 clientes ficticios y 12 pedidos** con sus líneas y pagos. Esos conteos se comprobaron en SQLite temporal; MySQL no recibió ese contenido. El acceso a `holokai_test` debe ser habilitado por quien administre MySQL antes de ejecutar el seed o las pruebas de escritura.
+
+## Diagnóstico de autenticación MySQL — 13/12/2026
+
+- Configuración local comprobada sin imprimir secretos: `APP_ENV=test`, `DB_NAME=holokai_test`, `DB_USER=holokai_test_api`, `DB_HOST=127.0.0.1`, puerto `3306`; la dirección resuelve a `127.0.0.1`.
+- La conexión de solo lectura y `seed_demo_data.py` reciben error MySQL `1045` (`Access denied for user 'holokai_test_api'@'localhost'`). La autenticación falla antes de `CURRENT_USER()`/`SHOW GRANTS`; con esta cuenta no se pueden distinguir contraseña, cuenta host o privilegios. El seed se aborta en su preflight sin escribir.
+- No se ejecutó SQL de administración, no se cambió ninguna cuenta o permiso y no se accedió a `holokai`. La guía `API/tests/mysql/README.md` contiene instrucciones para que el administrador cree/repare las cuentas locales y les conceda privilegios únicamente sobre `holokai_test`.
+- La integración real sigue **BLOQUEADA** hasta que el administrador aplique esos pasos y confirme acceso. Después aún hay que validar el esquema, bootstrap de ADMIN de pruebas, seed, conteos y CRUD por API en MySQL.

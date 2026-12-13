@@ -6,15 +6,23 @@ The current application account has grants only on `holokai.*`; it cannot create
 
 ## Prepare the isolated schema (PowerShell)
 
-Open an elevated MySQL session using an administrator account (`mysql -u root -p`) and run:
+Open an elevated MySQL session using an administrator account (`mysql -u root -p`). Choose a new test-only password locally; enter the same value in both account entries and in `.env.mysql-test`. Do not send it in chat or save it in the repository:
 
 ```sql
-CREATE DATABASE holokai_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE USER 'holokai_test_api'@'127.0.0.1' IDENTIFIED BY 'enter-a-new-random-password-here';
+CREATE DATABASE IF NOT EXISTS holokai_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER IF NOT EXISTS 'holokai_test_api'@'localhost' IDENTIFIED BY 'REPLACE_WITH_LOCAL_TEST_PASSWORD';
+ALTER USER 'holokai_test_api'@'localhost' IDENTIFIED BY 'REPLACE_WITH_LOCAL_TEST_PASSWORD';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'holokai_test_api'@'localhost';
+GRANT ALL PRIVILEGES ON holokai_test.* TO 'holokai_test_api'@'localhost';
+CREATE USER IF NOT EXISTS 'holokai_test_api'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_LOCAL_TEST_PASSWORD';
+ALTER USER 'holokai_test_api'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_LOCAL_TEST_PASSWORD';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'holokai_test_api'@'127.0.0.1';
 GRANT ALL PRIVILEGES ON holokai_test.* TO 'holokai_test_api'@'127.0.0.1';
+SHOW GRANTS FOR 'holokai_test_api'@'localhost';
+SHOW GRANTS FOR 'holokai_test_api'@'127.0.0.1';
 ```
 
-Enter a fresh local-only password at the SQL prompt. Then, in PowerShell from the repository root, import the DDL snapshot:
+The statements reset direct grants on these dedicated local test accounts, then limit them to `holokai_test.*`. Inspect the `SHOW GRANTS` output and confirm neither account has global privileges or access to `holokai.*`. Then, in PowerShell from the repository root, import the DDL snapshot:
 
 ```powershell
 Get-Content -Raw .\API\tests\mysql\schema.sql | mysql.exe -u root -p holokai_test
