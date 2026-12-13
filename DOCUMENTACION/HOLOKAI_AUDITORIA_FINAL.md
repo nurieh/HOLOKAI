@@ -171,6 +171,24 @@ La presencia de una ruta no demuestra que todos sus contratos usados por Android
 | `dotnet publish ... --self-contained true` | Publicación creada en `ENTREGA/DESKTOP` | No se verificó el inicio visual ni un login. |
 | CRUD mutante en MySQL desde cliente | PENDIENTE | No se crearon ni alteraron datos de diagnóstico. |
 
-Artefactos actualizados: `ENTREGA/ANDROID/HOLOKAI.apk` (917444 bytes) y publicación Windows autocontenida bajo `ENTREGA/DESKTOP/` (`Holokai.Admin.exe`). La documentación de entrega no contiene `.env` ni credenciales.
+El APK de entrega se actualizó en esta revalidación con el build instalado y probado en el emulador (907149 bytes). La publicación Windows existente está en `ENTREGA/DESKTOP/`; el código actual se compiló a una carpeta temporal, pero no se regeneró esa publicación. La documentación de entrega no contiene `.env` ni credenciales.
 
 La cobertura visual de Figma se limita a las pantallas representativas señaladas en la auditoría. Los flujos implementados siguen teniendo diseño simplificado y no se consideran equivalentes a todas las pantallas del prototipo hasta completar revisión visual/manual.
+
+## Revalidación del repositorio (13/12/2026)
+
+Se revisó la rama `develop` en `e34a1a0`; GitHub contiene el mismo commit. El árbol estaba limpio al iniciar la revisión. También existe la rama `codex/holokai-sdd-complete`, pero su diferencia es extensa e incluye eliminar el runner y los tests MySQL protegidos; no se incorporó.
+
+| Comprobación de esta sesión | Resultado | Alcance |
+|---|---|---|
+| `python -m unittest discover -s tests -v` con `API/.venv` | 13/13 OK | La configuración de cada test crea SQLite en memoria. No toca MySQL. |
+| `python mysql_integration.py` | Se detuvo antes de conectar | No existe `API/.env.mysql-test`; el runner mostró el bloqueo previsto. No se leyó ni imprimió `API/.env`. |
+| GET local `/health`, `/api/v1/products/`, `/api/v1/categories/`, `/api/v1/events/` | HTTP 200 en las cuatro rutas | Comprobaciones de solo lectura por la API local; no acreditan operaciones de escritura. |
+| Android `assembleDebug` | BUILD SUCCESSFUL | Compilado con outputs en carpeta temporal. Gradle mostró avisos de funciones obsoletas, sin errores. |
+| Android en emulador | Catálogo, búsqueda “Pikachu”, detalle y Explorar/categoría mostraron contenido | Prueba manual de lectura con el APK recién compilado; no se tocaron favoritos, carrito ni checkout. |
+| Desktop WinForms | Ventana de login abre y se muestra correctamente | No se usaron credenciales; no se verificaron formularios administrativos ni operaciones autenticadas. |
+| Desktop `dotnet build` Release, win-x64 | Correcto: 0 errores, 0 advertencias | DLL de salida temporal. Se restauraron los intermediarios versionados modificados por el build. |
+| Flujos completos de Android/Desktop y escrituras MySQL | Pendiente | Solo se completaron las navegaciones de lectura indicadas arriba. No se usaron credenciales. `holokai` no se usó para escritura. |
+| Inspección nueva de Figma | Bloqueada | La herramienta informó límite de llamadas Starter; la comparación visual no se repitió. |
+
+La inspección de fuentes confirma código de navegación y llamadas HTTP en Android, así como formularios administrativos y llamadas API en Desktop. Esto no demuestra que los flujos funcionen desde la UI con una API/MySQL reales ni que coincidan completamente con los frames de Figma. El estado de la checklist SDD se actualizó por separado para reflejar esa diferencia.

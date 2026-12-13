@@ -8,6 +8,8 @@ Las tareas se organizan por áreas de trabajo y componentes del sistema, permiti
 
 El objetivo es facilitar la organización del equipo, realizar un seguimiento del progreso y comprobar que todos los requisitos del proyecto quedan cubiertos.
 
+> **Vigencia:** las tablas de planificación que siguen conservan estados de una fase anterior y no reflejan todo el código incorporado. La sección **Estado comprobado del repositorio** al final es la referencia actual; separa presencia de código y pruebas, y no considera completadas las funciones sin validación suficiente.
+
 ## 2. Estados de las tareas
 
 Para realizar el seguimiento del desarrollo se utilizarán los siguientes estados:
@@ -160,5 +162,30 @@ Una tarea se considerará completada cuando:
 La distribución de tareas descrita en este documento sirve como referencia para organizar el desarrollo de HOLOKAI y realizar un seguimiento de su evolución.
 
 Los estados podrán actualizarse durante el proyecto conforme se vayan completando las actividades.
+
+## 12. Estado comprobado del repositorio (13/12/2026)
+
+Esta actualización se basa en los fuentes de `develop` (`e34a1a0`) y en comprobaciones ejecutadas en esta sesión. “Código presente” no significa que se haya validado el flujo completo desde la interfaz.
+
+| Área | Estado actual | Evidencia y límite |
+|---|---|---|
+| API y reglas de negocio | En revisión | La suite existente terminó 13/13 OK en esta sesión. GET a `/health`, productos, categorías y eventos devolvió HTTP 200 desde la API local. No se hicieron escrituras MySQL. |
+| Android | En revisión | `assembleDebug` compiló correctamente. En el emulador se abrió catálogo, búsqueda de “Pikachu”, ficha de producto y Explorar/categoría; todos mostraron contenido. Favoritos, carrito, checkout y cuenta no se probaron. |
+| Desktop | En revisión | `ManagementForm.cs` contiene formularios y peticiones administrativas; compilación correcta. La app abre el login. No se introdujeron credenciales ni se probaron las operaciones tras iniciar sesión. |
+| Integración Android/API y Desktop/API | Parcial, pendiente de flujo completo | Android cargó catálogo y categorías mediante GET. API local respondió 200 a health/productos/categorías/eventos. Falta login Desktop y validación de persistencia desde ambos clientes. |
+| Escrituras MySQL | Bloqueado por entorno aislado incompleto | No existe `API/.env.mysql-test`. El runner se detuvo antes de conectar. El usuario `holokai_api` solo tiene permisos en `holokai`; no usarlo para pruebas de escritura. |
+| Interfaz respecto a Figma | Pendiente | La UI está implementada con layouts simplificados. La inspección de Figma no estuvo disponible en esta sesión por límite de llamadas del plan Starter. |
+| Validación de entrega | En revisión | Las dos compilaciones actuales fueron correctas; no sustituyen las pruebas manuales de Android/Desktop. |
+
+### Pruebas ejecutadas el 13/12/2026
+
+| Comprobación | Resultado | Alcance |
+|---|---|---|
+| `API/.venv/Scripts/python.exe -m unittest discover -s tests -v` | 13/13 OK | SQLite en memoria; sin conexión MySQL. |
+| `API/.venv/Scripts/python.exe mysql_integration.py` | Bloqueo esperado (código 1) | Informó que falta `.env.mysql-test` y confirmó que no conectó a MySQL. |
+| GET local `/health`, `/api/v1/products/`, `/api/v1/categories/`, `/api/v1/events/` | HTTP 200 en las cuatro rutas | Solo lectura a través de la API local; no acredita operaciones de escritura. |
+| `App/APP MOVIL/gradlew.bat assembleDebug` | BUILD SUCCESSFUL | Outputs redirigidos a una carpeta temporal; aviso de funciones Gradle obsoletas, sin error de compilación. |
+| `dotnet build App/APP DESKTOP/Holokai.Admin.csproj -c Release -r win-x64 --no-restore` | Correcto, 0 errores, 0 advertencias | DLL redirigida a una carpeta temporal. Los intermedios versionados tocados por el build se restauraron; el repositorio quedó limpio antes de editar esta documentación. |
+| Pruebas manuales Android/Desktop y CRUD de escritura MySQL | Parciales / pendientes | Android: navegación de lectura indicada arriba. Desktop: solo pantalla login. CRUD de escritura no ejecutado; `holokai` no se modificó. |
 
 La asignación definitiva de responsables, fechas y prioridades se realizará de acuerdo con la organización interna del equipo y el calendario establecido.
