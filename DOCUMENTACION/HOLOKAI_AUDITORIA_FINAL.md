@@ -2,13 +2,23 @@
 
 Actualizado: 13-12-2026. Revisión realizada sobre la rama de trabajo existente; no se creó otra rama.
 
+## Continuación visual — 13-12-2026
+
+- Revisadas las 10 capturas disponibles en `DOCUMENTACION/FIGMA` antes de editar. La cobertura de este cambio es **parcial**: Android ahora usa el logotipo de referencia, paleta oscura y navegación inferior con accesos a Inicio, Explorar, Buscar, Pedidos y Perfil; el encabezado conserva accesos a Favoritos y Carrito. Direcciones y Eventos siguen accesibles desde Cuenta. Desktop ahora presenta navegación lateral, tabla oscura y acceso con composición de dos paneles. No se afirma paridad píxel a píxel ni que todas las pantallas de Figma estén implementadas.
+- **Compilación Android:** `gradlew.bat assembleDebug` — correcta; APK generado en `App/APP MOVIL/app/build/outputs/apk/debug/app-debug.apk`.
+- **Compilación Desktop:** `dotnet build Holokai.Admin.csproj --no-restore` — correcta, 0 advertencias y 0 errores.
+- **Pruebas API:** `API/.venv/Scripts/python.exe -m unittest discover -s tests -v` — 13 tests correctos. Los tests de CRUD y demo utilizan SQLite en memoria; no son prueba de integración con MySQL.
+- **Intento de `pytest` global:** no ejecutable porque `pytest` no está instalado en Python global; se usó `unittest` del entorno del proyecto.
+- **Pruebas visuales/interactivas en dispositivo:** pendientes. No se encontró `adb` disponible, por lo que no se instaló ni recorrió Android en emulador. La compilación Desktop tampoco equivale a una prueba manual de sus controles.
+- **MySQL:** no se ejecutó ninguna escritura y no se probó `holokai`. La escritura segura sigue condicionada a preparar `.env.mysql-test` y permisos para `holokai_test`.
+
 ## Estado de fases
 
 | Fase | Estado | Evidencia / nota |
 |---|---|---|
 | 1. Auditoría | IMPLEMENTADO | Inventario de Figma, código, endpoints, base y compilaciones abajo. La inspección visual profunda cubrió cinco frames representativos; no se ha afirmado que los 35 frames se hayan comparado píxel a píxel. |
 | 2. Planificación | IMPLEMENTADO | Orden de trabajo y dependencias definidos abajo. |
-| 3. Implementación visual | PENDIENTE | Las interfaces actuales difieren sustancialmente de Figma. |
+| 3. Implementación visual | PARCIAL | Se actualizó el marco de navegación móvil y el acceso/dashboard Desktop; las pantallas de contenido todavía difieren sustancialmente de Figma. |
 | 4. Funcionalidades | EN PROCESO | Hay funciones base en API y algunas acciones cliente; ahora producto Desktop puede cargar por ID antes de editar. Faltan pantallas, imágenes y flujos completos. |
 | 5. API y MySQL | IMPLEMENTADO / PARCIALMENTE PROBADO | ORM conectado a MySQL, 17 tablas visibles y GET reales correctos. Los tests de CRUD no usan MySQL. |
 | 6. Integración Android/Desktop/API/MySQL | PENDIENTE | No se han ejecutado los flujos de escritura cruzados en la base real. |
@@ -193,3 +203,14 @@ Se revisó la rama `develop` en `e34a1a0`; GitHub contiene el mismo commit. El �
 | Inspección nueva de Figma | Bloqueada | La herramienta informó límite de llamadas Starter; la comparación visual no se repitió. |
 
 La inspección de fuentes confirma código de navegación y llamadas HTTP en Android, así como formularios administrativos y llamadas API en Desktop. Esto no demuestra que los flujos funcionen desde la UI con una API/MySQL reales ni que coincidan completamente con los frames de Figma. El estado de la checklist SDD se actualizó por separado para reflejar esa diferencia.
+
+## Fase 2 visual — revalidación
+
+| Área | Comprobado en esta sesión | Pendiente visual/funcional |
+|---|---|---|
+| Android | Inicio, Explorar, Buscar y detalle abiertos en emulador; capturas comparadas con las referencias 135253 y 135304. Datos de catálogo proceden de GET reales. | Favoritos, carrito, checkout, pedidos, perfil y pantallas secundarias no se recorrieron visualmente en esta fase. Inicio/catálogo/detalle siguen mostrando diferencias de composición frente a Figma. |
+| Desktop | Login del build local abierto y captura comparada con 135344. `dotnet build --no-restore`: 0 errores, 0 advertencias. | No se inició sesión; dashboard, tablas, ventanas secundarias y operaciones no se verificaron desde la UI. La captura de login sigue siendo más amplia que Figma. |
+| Android build | `gradlew.bat assembleDebug`: BUILD SUCCESSFUL después de los últimos cambios. | Aviso de API/deprecaciones Gradle, sin fallo de compilación. |
+| API | `python -m unittest discover -s tests -v`: 13/13 OK sobre SQLite en memoria. | Sin pruebas de escritura MySQL; `holokai` permanece intacta. |
+
+Cambios visuales de esta fase: orden del destacado antes de categorías en Inicio, campana/carrito en la cabecera Android y marcador neutro para productos sin imagen; tablas de Desktop convierten explícitamente sus campos API a columnas. Las capturas ejecutadas se guardaron fuera del repositorio. La adaptación completa pantalla por pantalla y las pruebas autenticadas siguen pendientes.

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Data;
 
 namespace Holokai.Admin;
 
@@ -10,23 +11,46 @@ internal sealed class ManagementForm : Form
 
     public ManagementForm(ApiClient api)
     {
-        _api = api; Text = "HOLOKAI · Gestión administrativa"; Width = 900; Height = 680; StartPosition = FormStartPosition.CenterParent;
+        _api = api; Text = "HOLOKAI · Gestión administrativa"; Width = 1280; Height = 820; MinimumSize = new Size(980,650); StartPosition = FormStartPosition.CenterParent;
         BackColor = Color.FromArgb(18, 19, 27); ForeColor = Color.White;
+        _tabs.Appearance = TabAppearance.Normal; _tabs.SizeMode = TabSizeMode.Fixed; _tabs.ItemSize = new Size(132,38); _tabs.Font = new Font("Segoe UI",9,FontStyle.Bold); _tabs.DrawMode = TabDrawMode.OwnerDrawFixed;
+        _tabs.DrawItem += (_,e)=>{var tab=_tabs.TabPages[e.Index];using var brush=new SolidBrush(e.Index==_tabs.SelectedIndex?Color.FromArgb(137,103,222):Color.FromArgb(30,28,41));e.Graphics.FillRectangle(brush,e.Bounds);TextRenderer.DrawText(e.Graphics,tab.Text,_tabs.Font,e.Bounds,Color.White,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);};
         BuildProducts(); BuildCategories(); BuildImages(); BuildOrders(); BuildStock(); BuildEvents(); BuildEventResults(); BuildCoupons(); BuildUsers();
         Controls.Add(_tabs);
     }
 
     private (TabPage Page, FlowLayoutPanel Form) NewTab(string title)
     {
-        var page = new TabPage(title) { BackColor = Color.FromArgb(18, 19, 27), ForeColor = Color.White };
-        var form = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(18) };
-        page.Controls.Add(form); _tabs.TabPages.Add(page); return (page, form);
+        var page = new TabPage(title) { BackColor = Color.FromArgb(11, 11, 15), ForeColor = Color.White };
+        var form = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(18), BackColor = Color.FromArgb(11,11,15) };
+        var route = title switch { "Productos"=>"api/v1/products/?limit=100", "Categorías"=>"api/v1/categories/", "Pedidos"=>"api/v1/orders/?limit=100", "Eventos"=>"api/v1/events/?limit=100", "Cupones"=>"api/v1/coupons/?limit=100", "Usuarios"=>"api/v1/users/?limit=100", _=>null };
+        if(route is null) page.Controls.Add(form);
+        else
+        {
+            var split=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,BackColor=Color.FromArgb(11,11,15)};split.RowStyles.Add(new RowStyle(SizeType.Percent,44));split.RowStyles.Add(new RowStyle(SizeType.Percent,56));
+            var listing=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,BackColor=Color.FromArgb(11,11,15),Padding=new Padding(12)};listing.RowStyles.Add(new RowStyle(SizeType.Absolute,42));listing.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+            var load=new Button{Text="Actualizar listado",Width=150,Height=32,BackColor=Color.FromArgb(66,52,94),ForeColor=Color.White,FlatStyle=FlatStyle.Flat};load.FlatAppearance.BorderSize=0;
+            var info=new Label{Text=title,ForeColor=Color.FromArgb(185,178,202),TextAlign=ContentAlignment.MiddleLeft,AutoSize=true};var bar=new FlowLayoutPanel{Dock=DockStyle.Fill,BackColor=Color.FromArgb(11,11,15)};bar.Controls.Add(info);bar.Controls.Add(load);
+            var grid=new DataGridView{Dock=DockStyle.Fill,ReadOnly=true,AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill,BackgroundColor=Color.FromArgb(25,24,35),ForeColor=Color.White,BorderStyle=BorderStyle.None,RowHeadersVisible=false,AllowUserToAddRows=false,SelectionMode=DataGridViewSelectionMode.FullRowSelect,EnableHeadersVisualStyles=false,GridColor=Color.FromArgb(48,45,62)};
+            grid.ColumnHeadersDefaultCellStyle.BackColor=Color.FromArgb(34,31,46);grid.ColumnHeadersDefaultCellStyle.ForeColor=Color.White;grid.DefaultCellStyle.BackColor=Color.FromArgb(25,24,35);grid.DefaultCellStyle.ForeColor=Color.White;grid.DefaultCellStyle.SelectionBackColor=Color.FromArgb(67,53,96);grid.DefaultCellStyle.SelectionForeColor=Color.White;
+            load.Click+=async(_,_)=>{load.Enabled=false;try{var json=await _api.GetAsync(route);var rows=new List<Dictionary<string,string>>();if(json.ValueKind==JsonValueKind.Array)foreach(var row in json.EnumerateArray())rows.Add(row.EnumerateObject().ToDictionary(p=>p.Name,p=>p.Value.ValueKind is JsonValueKind.Object or JsonValueKind.Array?p.Value.ToString():p.Value.ToString()));grid.DataSource=ToTable(rows);info.Text=$"{title} · {rows.Count} registros";}catch(Exception ex){MessageBox.Show(this,ex.Message,"Error de API",MessageBoxButtons.OK,MessageBoxIcon.Error);}finally{load.Enabled=true;}};
+            listing.Controls.Add(bar,0,0);listing.Controls.Add(grid,0,1);split.Controls.Add(listing,0,0);split.Controls.Add(form,0,1);page.Controls.Add(split);
+        }
+        _tabs.TabPages.Add(page); return (page, form);
     }
 
     private TextBox Field(FlowLayoutPanel form, string label, string value = "")
     {
         form.Controls.Add(new Label { Text = label, AutoSize = true, Margin = new Padding(4, 10, 4, 0), ForeColor = Color.Gainsboro });
         var field = new TextBox { Width = 560, Text = value }; form.Controls.Add(field); return field;
+    }
+
+    private static DataTable ToTable(IReadOnlyCollection<Dictionary<string, string>> rows)
+    {
+        var table = new DataTable();
+        foreach (var column in rows.SelectMany(row => row.Keys).Distinct(StringComparer.Ordinal)) table.Columns.Add(column);
+        foreach (var row in rows) table.Rows.Add(table.Columns.Cast<DataColumn>().Select(column => row.GetValueOrDefault(column.ColumnName, string.Empty)).ToArray());
+        return table;
     }
 
     private ComboBox Choice(FlowLayoutPanel form, string label, params string[] choices)

@@ -6,4 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+  <ItemGroup>
+    <None Update="Assets\holokai-logo.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
