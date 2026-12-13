@@ -168,10 +168,10 @@ La presencia de una ruta no demuestra que todos sus contratos usados por Android
 | `gradlew.bat assembleDebug` | BUILD SUCCESSFUL después de los cambios Android | Aviso de funciones Gradle obsoletas, sin error de compilación. |
 | Instalación Android | El APK anterior se instaló en el emulador; se generó una APK nueva | La nueva APK no quedó verificada visualmente. La captura de automatización mostró una ventana ajena a la app. |
 | `dotnet build ... -c Release -r win-x64` | 0 errores, 0 advertencias | No equivale a abrir y recorrer WinForms. |
-| `dotnet publish ... --self-contained true` | Publicación creada en `ENTREGA/DESKTOP` | No se verificó el inicio visual ni un login. |
+| `dotnet publish ... --self-contained true` | Publicación creada en `ENTREGA/DESKTOP` | El inicio y la pantalla de login se comprobaron en la revalidación registrada al final. |
 | CRUD mutante en MySQL desde cliente | PENDIENTE | No se crearon ni alteraron datos de diagnóstico. |
 
-El APK de entrega se actualizó en esta revalidación con el build instalado y probado en el emulador (907149 bytes). La publicación Windows existente está en `ENTREGA/DESKTOP/`; el código actual se compiló a una carpeta temporal, pero no se regeneró esa publicación. La documentación de entrega no contiene `.env` ni credenciales.
+El APK de entrega se actualizó en esta revalidación con el build instalado y probado en el emulador (907149 bytes). La publicación Windows autocontenida también se regeneró desde el código actual y se probó hasta su pantalla de login. La documentación de entrega no contiene `.env` ni credenciales.
 
 La cobertura visual de Figma se limita a las pantallas representativas señaladas en la auditoría. Los flujos implementados siguen teniendo diseño simplificado y no se consideran equivalentes a todas las pantallas del prototipo hasta completar revisión visual/manual.
 
@@ -188,6 +188,7 @@ Se revisó la rama `develop` en `e34a1a0`; GitHub contiene el mismo commit. El �
 | Android en emulador | Catálogo, búsqueda “Pikachu”, detalle y Explorar/categoría mostraron contenido | Prueba manual de lectura con el APK recién compilado; no se tocaron favoritos, carrito ni checkout. |
 | Desktop WinForms | Ventana de login abre y se muestra correctamente | No se usaron credenciales; no se verificaron formularios administrativos ni operaciones autenticadas. |
 | Desktop `dotnet build` Release, win-x64 | Correcto: 0 errores, 0 advertencias | DLL de salida temporal. Se restauraron los intermediarios versionados modificados por el build. |
+| Desktop `dotnet publish` self-contained | Publicación correcta y actualizada en `ENTREGA/DESKTOP` | El ejecutable publicado abre el login; no se inició sesión. |
 | Flujos completos de Android/Desktop y escrituras MySQL | Pendiente | Solo se completaron las navegaciones de lectura indicadas arriba. No se usaron credenciales. `holokai` no se usó para escritura. |
 | Inspección nueva de Figma | Bloqueada | La herramienta informó límite de llamadas Starter; la comparación visual no se repitió. |
 

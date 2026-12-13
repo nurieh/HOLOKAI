@@ -171,7 +171,7 @@ Esta actualización se basa en los fuentes de `develop` (`e34a1a0`) y en comprob
 |---|---|---|
 | API y reglas de negocio | En revisión | La suite existente terminó 13/13 OK en esta sesión. GET a `/health`, productos, categorías y eventos devolvió HTTP 200 desde la API local. No se hicieron escrituras MySQL. |
 | Android | En revisión | `assembleDebug` compiló correctamente. En el emulador se abrió catálogo, búsqueda de “Pikachu”, ficha de producto y Explorar/categoría; todos mostraron contenido. Favoritos, carrito, checkout y cuenta no se probaron. |
-| Desktop | En revisión | `ManagementForm.cs` contiene formularios y peticiones administrativas; compilación correcta. La app abre el login. No se introdujeron credenciales ni se probaron las operaciones tras iniciar sesión. |
+| Desktop | En revisión | `ManagementForm.cs` contiene formularios y peticiones administrativas; build y publicación autocontenida correctos. El ejecutable de `ENTREGA/DESKTOP` abre el login. No se introdujeron credenciales ni se probaron las operaciones tras iniciar sesión. |
 | Integración Android/API y Desktop/API | Parcial, pendiente de flujo completo | Android cargó catálogo y categorías mediante GET. API local respondió 200 a health/productos/categorías/eventos. Falta login Desktop y validación de persistencia desde ambos clientes. |
 | Escrituras MySQL | Bloqueado por entorno aislado incompleto | No existe `API/.env.mysql-test`. El runner se detuvo antes de conectar. El usuario `holokai_api` solo tiene permisos en `holokai`; no usarlo para pruebas de escritura. |
 | Interfaz respecto a Figma | Pendiente | La UI está implementada con layouts simplificados. La inspección de Figma no estuvo disponible en esta sesión por límite de llamadas del plan Starter. |
@@ -185,7 +185,8 @@ Esta actualización se basa en los fuentes de `develop` (`e34a1a0`) y en comprob
 | `API/.venv/Scripts/python.exe mysql_integration.py` | Bloqueo esperado (código 1) | Informó que falta `.env.mysql-test` y confirmó que no conectó a MySQL. |
 | GET local `/health`, `/api/v1/products/`, `/api/v1/categories/`, `/api/v1/events/` | HTTP 200 en las cuatro rutas | Solo lectura a través de la API local; no acredita operaciones de escritura. |
 | `App/APP MOVIL/gradlew.bat assembleDebug` | BUILD SUCCESSFUL | Outputs redirigidos a una carpeta temporal; aviso de funciones Gradle obsoletas, sin error de compilación. |
-| `dotnet build App/APP DESKTOP/Holokai.Admin.csproj -c Release -r win-x64 --no-restore` | Correcto, 0 errores, 0 advertencias | DLL redirigida a una carpeta temporal. Los intermedios versionados tocados por el build se restauraron; el repositorio quedó limpio antes de editar esta documentación. |
+| `dotnet build App/APP DESKTOP/Holokai.Admin.csproj -c Release -r win-x64 --no-restore` | Correcto, 0 errores, 0 advertencias | DLL redirigida a una carpeta temporal. Los intermedios versionados tocados por el build se restauraron. |
+| `dotnet publish` Release, win-x64, self-contained | Publicación correcta y copiada a `ENTREGA/DESKTOP` | El ejecutable publicado abre la pantalla de login; no se inició sesión. |
 | Pruebas manuales Android/Desktop y CRUD de escritura MySQL | Parciales / pendientes | Android: navegación de lectura indicada arriba. Desktop: solo pantalla login. CRUD de escritura no ejecutado; `holokai` no se modificó. |
 
 La asignación definitiva de responsables, fechas y prioridades se realizará de acuerdo con la organización interna del equipo y el calendario establecido.
