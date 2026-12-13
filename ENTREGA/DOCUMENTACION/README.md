@@ -3,7 +3,7 @@
 ## Entregables
 
 - `ANDROID/HOLOKAI.apk`: APK Android generado desde el proyecto móvil.
-- `DESKTOP/Final/`: publicación Release Windows x64 autocontenida actual. Iniciar con `Holokai.Admin.exe`.
+- `DESKTOP`: publicación Release Windows x64 autocontenida actual. Iniciar con `Holokai.Admin.exe`.
 - La API y MySQL se ejecutan por separado. No se incluyen credenciales ni archivos `.env`.
 
 ## Arranque
