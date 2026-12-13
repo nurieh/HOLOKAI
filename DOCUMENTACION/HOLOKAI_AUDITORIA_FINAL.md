@@ -214,3 +214,16 @@ La inspección de fuentes confirma código de navegación y llamadas HTTP en And
 | API | `python -m unittest discover -s tests -v`: 13/13 OK sobre SQLite en memoria. | Sin pruebas de escritura MySQL; `holokai` permanece intacta. |
 
 Cambios visuales de esta fase: orden del destacado antes de categorías en Inicio, campana/carrito en la cabecera Android y marcador neutro para productos sin imagen; tablas de Desktop convierten explícitamente sus campos API a columnas. Las capturas ejecutadas se guardaron fuera del repositorio. La adaptación completa pantalla por pantalla y las pruebas autenticadas siguen pendientes.
+
+## Fase final de contenido y entrega — 13/12/2026
+
+| Área | Comprobación ejecutada | Resultado actual |
+|---|---|---|
+| API / seed | `API/.venv/Scripts/python.exe -m unittest discover -s tests -v` | 17/17 correctas con SQLite en memoria. Seed idempotente probado con y sin administrador; se validan catálogo, pedidos, pagos, resultados y relaciones. Los registros se descartan con la base temporal. |
+| Protección MySQL | `seed_demo_data.py` sin configuración segura y `verify_mysql.py` | Sin `APP_ENV=test`, ambos se detuvieron antes de conectar. El archivo local apunta a `holokai_test`/`holokai_test_api`; tras completar `APP_ENV=test`, una consulta de lectura recibió `Access denied`. No se hicieron escrituras ni se tocó `holokai`. |
+| DDL MySQL | Validación estática del SQL | 17 tablas; todas las referencias apuntan a tablas presentes; las definiciones de tabla coinciden con el snapshot anterior. `USE holokai_test` y restauración de `FOREIGN_KEY_CHECKS` presentes. No se ejecutó SQL. |
+| Android | `gradlew.bat assembleDebug` | BUILD SUCCESSFUL. APK copiado a `ENTREGA/ANDROID/HOLOKAI.apk`; SHA-256 coincide con el APK recién compilado. ADB no está disponible, así que no se instaló ni capturó en dispositivo. El build informa APIs deprecadas y avisos Gradle, sin fallo. |
+| Desktop | `dotnet publish ... -c Release -r win-x64 --self-contained true` | Publicación correcta en `ENTREGA/DESKTOP/Final` (243 archivos). El EXE nuevo inició durante la comprobación. La carpeta raíz no se pudo reemplazar porque una instancia previa seguía abierta; se conservó esa instancia y se generó una publicación independiente. |
+| Flujos integrales | Interfaz + API + MySQL | Pendientes: no se pudo autenticar contra una instancia de prueba con permisos, y no se recorrieron todos los flujos manuales. |
+
+El seed define **29 productos, 5 eventos, 6 resultados, 8 clientes ficticios y 12 pedidos** con sus líneas y pagos. Esos conteos se comprobaron en SQLite temporal; MySQL no recibió ese contenido. El acceso a `holokai_test` debe ser habilitado por quien administre MySQL antes de ejecutar el seed o las pruebas de escritura.

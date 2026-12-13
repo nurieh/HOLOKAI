@@ -4,7 +4,11 @@ from sqlalchemy import create_engine, func
 from sqlalchemy.orm import sessionmaker
 
 from app.database.connection import Base
-from app.models import Category, Event, Product, ProductImage, StockMovement, User
+from app.models import (
+    Category, CouponRedemption, Event,
+    EventResult, Order, OrderItem, Payment, Product, ProductImage,
+    StockMovement, User,
+)
 from app.core.security import verify_password
 from bootstrap_admin import create_first_admin
 from seed_demo_data import seed_demo_data
@@ -13,11 +17,7 @@ from seed_demo_data import seed_demo_data
 class DemoSetupTests(unittest.TestCase):
     def setUp(self):
         self.engine = create_engine("sqlite:///:memory:")
-        self.tables = [
-            User.__table__, Category.__table__, Product.__table__,
-            ProductImage.__table__, StockMovement.__table__, Event.__table__,
-        ]
-        Base.metadata.create_all(self.engine, tables=self.tables)
+        Base.metadata.create_all(self.engine)
         self.Session = sessionmaker(bind=self.engine, autoflush=False)
         self.db = self.Session()
 
@@ -44,29 +44,65 @@ class DemoSetupTests(unittest.TestCase):
         self.db.commit()
         second = seed_demo_data(self.db, admin_id)
         self.db.commit()
-        self.assertEqual(first, {"categories": 5, "products": 10, "images": 2, "stock_movements": 10, "events": 3, "events_pending_admin": 0})
-        self.assertEqual(second, {"categories": 0, "products": 0, "images": 0, "stock_movements": 0, "events": 0, "events_pending_admin": 0})
-        self.assertEqual(self.db.query(func.count(Category.id)).scalar(), 5)
-        self.assertEqual(self.db.query(func.count(Product.id)).scalar(), 10)
+        self.assertEqual(first["categories"], 6)
+        self.assertEqual(first["products"], 29)
+        self.assertEqual(first["images"], 2)
+        self.assertEqual(first["events"], 5)
+        self.assertEqual(first["results"], 6)
+        self.assertEqual(first["registrations"], 6)
+        self.assertEqual(first["customers"], 8)
+        self.assertEqual(first["addresses"], 8)
+        self.assertEqual(first["orders"], 12)
+        self.assertEqual(first["order_items"], 21)
+        self.assertEqual(first["payments"], 12)
+        self.assertEqual(first["coupons"], 1)
+        self.assertEqual(first["coupon_redemptions"], 1)
+        self.assertEqual(second["categories"], 0)
+        self.assertEqual(second["products"], 0)
+        self.assertEqual(second["images"], 0)
+        self.assertEqual(second["stock_movements"], 0)
+        self.assertEqual(second["events"], 0)
+        self.assertEqual(second["results"], 0)
+        self.assertEqual(second["orders"], 0)
+        self.assertEqual(second["order_items"], 0)
+        self.assertEqual(second["payments"], 0)
+        self.assertEqual(second["customers"], 0)
+        self.assertEqual(self.db.query(func.count(Category.id)).scalar(), 6)
+        self.assertEqual(self.db.query(func.count(Product.id)).scalar(), 29)
         self.assertEqual(self.db.query(func.count(ProductImage.id)).scalar(), 2)
-        self.assertEqual(self.db.query(func.count(StockMovement.id)).scalar(), 10)
-        self.assertEqual(self.db.query(func.count(Event.id)).scalar(), 3)
+        self.assertEqual(self.db.query(func.count(Event.id)).scalar(), 5)
+        self.assertEqual(self.db.query(func.count(EventResult.id)).scalar(), 6)
+        self.assertEqual(self.db.query(func.count(Order.id)).scalar(), 12)
+        self.assertEqual(self.db.query(func.count(OrderItem.id)).scalar(), 21)
+        self.assertEqual(self.db.query(func.count(Payment.id)).scalar(), 12)
+        self.assertEqual(self.db.query(func.count(CouponRedemption.id)).scalar(), 1)
         for product in self.db.query(Product).all():
-            movement = self.db.query(StockMovement).filter_by(product_id=product.id).one()
-            self.assertEqual((movement.previous_stock, movement.new_stock), (0, product.stock))
-            self.assertEqual(movement.user_id, admin_id)
+            movements = self.db.query(StockMovement).filter_by(product_id=product.id).all()
+            self.assertEqual(movements[0].movement_type, "ENTRY")
+            self.assertEqual((movements[0].previous_stock, movements[0].new_stock), (0, movements[0].quantity))
+            self.assertEqual(movements[0].user_id, admin_id)
+        for order in self.db.query(Order).all():
+            self.assertGreater(len(order.items), 0)
+            self.assertEqual(self.db.query(Payment).filter_by(order_id=order.id).count(), 1)
+            self.assertIsNotNone(self.db.get(User, order.user_id))
+        for result in self.db.query(EventResult).all():
+            self.assertIsNotNone(self.db.get(Event, result.event_id))
+            self.assertIsNotNone(self.db.get(User, result.user_id))
 
     def test_seed_without_admin_adds_catalog_without_fake_user_and_defers_events(self):
         result = seed_demo_data(self.db, admin_id=None)
         self.db.commit()
         again = seed_demo_data(self.db, admin_id=None)
         self.db.commit()
-        self.assertEqual(result["categories"], 5)
-        self.assertEqual(result["products"], 10)
+        self.assertEqual(result["categories"], 6)
+        self.assertEqual(result["products"], 29)
         self.assertEqual(result["events"], 0)
-        self.assertEqual(result["events_pending_admin"], 3)
-        self.assertEqual(self.db.query(func.count(StockMovement.id)).filter(StockMovement.user_id.is_(None)).scalar(), 10)
+        self.assertEqual(result["events_pending_admin"], 5)
+        self.assertEqual(result["orders"], 12)
+        self.assertEqual(self.db.query(func.count(StockMovement.id)).filter(StockMovement.user_id.is_(None)).scalar(), 49)
+        self.assertEqual(self.db.query(func.count(StockMovement.id)).scalar(), 49)
         self.assertEqual(self.db.query(func.count(Event.id)).scalar(), 0)
+        self.assertEqual(self.db.query(func.count(Order.id)).scalar(), 12)
         self.assertEqual(again["categories"], 0)
         self.assertEqual(again["products"], 0)
         self.assertEqual(again["stock_movements"], 0)

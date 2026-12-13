@@ -1,0 +1,9 @@
+# Generated files and local credentials
+**/.gradle/
+**/build/
+**/bin/
+**/obj/
+**/.idea/
+API/.venv/
+API/.env
+API/.env.mysql-test

@@ -1,20 +1,27 @@
-"""Comprueba la conexión configurada y que existen las 17 tablas importadas."""
+"""Comprueba solo el esquema holokai_test y sus 17 tablas, sin escribir."""
 
-from sqlalchemy import inspect, text
+from sqlalchemy import inspect
 from sqlalchemy.exc import SQLAlchemyError
-
-from app.database.connection import engine
 
 EXPECTED_TABLE_COUNT = 17
 
 
 def main() -> int:
     try:
+        from mysql_test_config import assert_selected_test_database, load_test_environment
+
+        load_test_environment()
+        from app.database.connection import engine
+
         with engine.connect() as connection:
-            database = connection.execute(text("SELECT DATABASE()")).scalar_one()
+            assert_selected_test_database(connection)
+            database = "holokai_test"
             tables = sorted(inspect(connection).get_table_names())
+    except (RuntimeError, OSError) as exc:
+        print(f"Verificación detenida: {exc}")
+        return 2
     except SQLAlchemyError as exc:
-        print(f"Error al conectar con MySQL: {exc.__class__.__name__}: {exc}")
+        print(f"Error al conectar con holokai_test: {exc.__class__.__name__}: {exc}")
         return 1
 
     print(f"Conexión MySQL correcta. Base de datos: {database}")

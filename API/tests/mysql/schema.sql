@@ -1,61 +1,29 @@
 -- Schema snapshot generated from MySQL database holokai; contains DDL only, no row data.
 -- Import only into an explicitly isolated test schema.
+USE holokai_test;
 SET FOREIGN_KEY_CHECKS=0;
 
-CREATE TABLE `addresses` (
+CREATE TABLE `users` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `user_id` bigint unsigned NOT NULL,
-  `recipient_name` varchar(160) DEFAULT NULL,
+  `first_name` varchar(80) DEFAULT NULL,
+  `last_name` varchar(120) DEFAULT NULL,
+  `email` varchar(190) DEFAULT NULL,
+  `password_hash` varchar(255) DEFAULT NULL,
   `phone` varchar(25) DEFAULT NULL,
-  `street` varchar(220) DEFAULT NULL,
-  `city` varchar(100) DEFAULT NULL,
-  `postal_code` varchar(15) DEFAULT NULL,
-  `province` varchar(100) DEFAULT NULL,
-  `country` varchar(100) DEFAULT 'España',
-  `is_default` tinyint(1) DEFAULT '0',
-  `default_user_id` bigint unsigned GENERATED ALWAYS AS ((case when (`is_default` = true) then `user_id` else NULL end)) VIRTUAL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_addresses_one_default` (`default_user_id`),
-  KEY `fk_addresses_user_id` (`user_id`),
-  CONSTRAINT `fk_addresses_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `nn_addresses_city` CHECK ((`city` is not null)),
-  CONSTRAINT `nn_addresses_country` CHECK ((`country` is not null)),
-  CONSTRAINT `nn_addresses_phone` CHECK ((`phone` is not null)),
-  CONSTRAINT `nn_addresses_postal_code` CHECK ((`postal_code` is not null)),
-  CONSTRAINT `nn_addresses_province` CHECK ((`province` is not null)),
-  CONSTRAINT `nn_addresses_recipient_name` CHECK ((`recipient_name` is not null)),
-  CONSTRAINT `nn_addresses_street` CHECK ((`street` is not null))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `cart_items` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `cart_id` bigint unsigned NOT NULL,
-  `product_id` bigint unsigned NOT NULL,
-  `quantity` int unsigned DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_cart_items_cart_product` (`cart_id`,`product_id`),
-  KEY `fk_cart_items_product_id` (`product_id`),
-  CONSTRAINT `fk_cart_items_cart_id` FOREIGN KEY (`cart_id`) REFERENCES `carts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_cart_items_product_id` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_cart_items_quantity` CHECK ((`quantity` > 0)),
-  CONSTRAINT `nn_cart_items_quantity` CHECK ((`quantity` is not null))
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `carts` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `user_id` bigint unsigned NOT NULL,
-  `status` enum('ACTIVE','CONVERTED','ABANDONED') DEFAULT 'ACTIVE',
-  `active_user_id` bigint unsigned GENERATED ALWAYS AS ((case when (`status` = _utf8mb4'ACTIVE') then `user_id` else NULL end)) VIRTUAL,
+  `avatar_url` varchar(500) DEFAULT NULL,
+  `role` enum('CUSTOMER','ADMIN') DEFAULT 'CUSTOMER',
+  `status` enum('ACTIVE','INACTIVE','BLOCKED') DEFAULT 'ACTIVE',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_carts_active_user` (`active_user_id`),
-  KEY `fk_carts_user_id` (`user_id`),
-  CONSTRAINT `fk_carts_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `chk_carts_status` CHECK ((`status` in (_utf8mb4'ACTIVE',_utf8mb4'CONVERTED',_utf8mb4'ABANDONED'))),
-  CONSTRAINT `nn_carts_status` CHECK ((`status` is not null))
+  UNIQUE KEY `uk_users_email` (`email`),
+  CONSTRAINT `chk_users_role` CHECK ((`role` in (_utf8mb4'CUSTOMER',_utf8mb4'ADMIN'))),
+  CONSTRAINT `chk_users_status` CHECK ((`status` in (_utf8mb4'ACTIVE',_utf8mb4'INACTIVE',_utf8mb4'BLOCKED'))),
+  CONSTRAINT `nn_users_email` CHECK ((`email` is not null)),
+  CONSTRAINT `nn_users_first_name` CHECK ((`first_name` is not null)),
+  CONSTRAINT `nn_users_password_hash` CHECK ((`password_hash` is not null)),
+  CONSTRAINT `nn_users_role` CHECK ((`role` is not null)),
+  CONSTRAINT `nn_users_status` CHECK ((`status` is not null))
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE `categories` (
@@ -73,24 +41,6 @@ CREATE TABLE `categories` (
   CONSTRAINT `nn_categories_is_active` CHECK ((`is_active` is not null)),
   CONSTRAINT `nn_categories_name` CHECK ((`name` is not null))
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `coupon_redemptions` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `coupon_id` bigint unsigned NOT NULL,
-  `user_id` bigint unsigned NOT NULL,
-  `order_id` bigint unsigned NOT NULL,
-  `discount_applied` decimal(10,2) DEFAULT NULL,
-  `redeemed_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_coupon_redemptions_coupon_user` (`coupon_id`,`user_id`),
-  UNIQUE KEY `uk_coupon_redemptions_order` (`order_id`),
-  KEY `fk_coupon_redemptions_user_id` (`user_id`),
-  CONSTRAINT `fk_coupon_redemptions_coupon_id` FOREIGN KEY (`coupon_id`) REFERENCES `coupons` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_coupon_redemptions_order_id` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_coupon_redemptions_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_coupon_redemptions_discount` CHECK ((`discount_applied` >= 0)),
-  CONSTRAINT `nn_coupon_redemptions_discount` CHECK ((`discount_applied` is not null))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE `coupons` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -120,42 +70,46 @@ CREATE TABLE `coupons` (
   CONSTRAINT `nn_coupons_used_count` CHECK ((`used_count` is not null))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `event_registrations` (
+CREATE TABLE `products` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `event_id` bigint unsigned NOT NULL,
-  `user_id` bigint unsigned NOT NULL,
-  `registration_date` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `status` enum('CONFIRMED','WAITLIST','CANCELLED','ATTENDED','NO_SHOW') DEFAULT 'CONFIRMED',
-  `payment_status` enum('NOT_REQUIRED','PENDING','PAID','REFUNDED') DEFAULT 'NOT_REQUIRED',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_event_registrations_event_user` (`event_id`,`user_id`),
-  KEY `fk_event_registrations_user_id` (`user_id`),
-  CONSTRAINT `fk_event_registrations_event_id` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_event_registrations_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `chk_event_registrations_payment` CHECK ((`payment_status` in (_utf8mb4'NOT_REQUIRED',_utf8mb4'PENDING',_utf8mb4'PAID',_utf8mb4'REFUNDED'))),
-  CONSTRAINT `chk_event_registrations_status` CHECK ((`status` in (_utf8mb4'CONFIRMED',_utf8mb4'WAITLIST',_utf8mb4'CANCELLED',_utf8mb4'ATTENDED',_utf8mb4'NO_SHOW'))),
-  CONSTRAINT `nn_event_registrations_payment_status` CHECK ((`payment_status` is not null)),
-  CONSTRAINT `nn_event_registrations_status` CHECK ((`status` is not null))
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `event_results` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `event_id` bigint unsigned NOT NULL,
-  `user_id` bigint unsigned NOT NULL,
-  `position` int unsigned DEFAULT NULL,
-  `points` decimal(8,2) DEFAULT '0.00',
-  `prize` varchar(180) DEFAULT NULL,
-  `notes` text,
+  `category_id` bigint unsigned NOT NULL,
+  `name` varchar(180) DEFAULT NULL,
+  `sku` varchar(80) DEFAULT NULL,
+  `description` text,
+  `price` decimal(10,2) DEFAULT NULL,
+  `stock` int unsigned DEFAULT '0',
+  `status` enum('ACTIVE','INACTIVE','OUT_OF_STOCK') DEFAULT 'ACTIVE',
+  `is_featured` tinyint(1) DEFAULT '0',
+  `is_new` tinyint(1) DEFAULT '0',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_event_results_event_user` (`event_id`,`user_id`),
-  UNIQUE KEY `uk_event_results_event_position` (`event_id`,`position`),
-  CONSTRAINT `fk_event_results_registration` FOREIGN KEY (`event_id`, `user_id`) REFERENCES `event_registrations` (`event_id`, `user_id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `chk_event_results_points` CHECK ((`points` >= 0)),
-  CONSTRAINT `chk_event_results_position` CHECK ((`position` > 0)),
-  CONSTRAINT `nn_event_results_points` CHECK ((`points` is not null)),
-  CONSTRAINT `nn_event_results_position` CHECK ((`position` is not null))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  UNIQUE KEY `uk_products_sku` (`sku`),
+  KEY `fk_products_category_id` (`category_id`),
+  CONSTRAINT `fk_products_category_id` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `chk_products_price` CHECK ((`price` >= 0)),
+  CONSTRAINT `chk_products_status` CHECK ((`status` in (_utf8mb4'ACTIVE',_utf8mb4'INACTIVE',_utf8mb4'OUT_OF_STOCK'))),
+  CONSTRAINT `nn_products_name` CHECK ((`name` is not null)),
+  CONSTRAINT `nn_products_price` CHECK ((`price` is not null)),
+  CONSTRAINT `nn_products_sku` CHECK ((`sku` is not null)),
+  CONSTRAINT `nn_products_status` CHECK ((`status` is not null)),
+  CONSTRAINT `nn_products_stock` CHECK ((`stock` is not null))
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `carts` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `status` enum('ACTIVE','CONVERTED','ABANDONED') DEFAULT 'ACTIVE',
+  `active_user_id` bigint unsigned GENERATED ALWAYS AS ((case when (`status` = _utf8mb4'ACTIVE') then `user_id` else NULL end)) VIRTUAL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_carts_active_user` (`active_user_id`),
+  KEY `fk_carts_user_id` (`user_id`),
+  CONSTRAINT `fk_carts_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_carts_status` CHECK ((`status` in (_utf8mb4'ACTIVE',_utf8mb4'CONVERTED',_utf8mb4'ABANDONED'))),
+  CONSTRAINT `nn_carts_status` CHECK ((`status` is not null))
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE `events` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -189,39 +143,31 @@ CREATE TABLE `events` (
   CONSTRAINT `nn_events_title` CHECK ((`title` is not null))
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `favorites` (
-  `user_id` bigint unsigned NOT NULL,
-  `product_id` bigint unsigned NOT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`user_id`,`product_id`),
-  KEY `fk_favorites_product_id` (`product_id`),
-  CONSTRAINT `fk_favorites_product_id` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_favorites_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `order_items` (
+CREATE TABLE `addresses` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `order_id` bigint unsigned NOT NULL,
-  `product_id` bigint unsigned NOT NULL,
-  `product_name` varchar(180) DEFAULT NULL,
-  `product_sku` varchar(80) DEFAULT NULL,
-  `unit_price` decimal(10,2) DEFAULT NULL,
-  `quantity` int unsigned DEFAULT NULL,
-  `subtotal` decimal(10,2) DEFAULT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `recipient_name` varchar(160) DEFAULT NULL,
+  `phone` varchar(25) DEFAULT NULL,
+  `street` varchar(220) DEFAULT NULL,
+  `city` varchar(100) DEFAULT NULL,
+  `postal_code` varchar(15) DEFAULT NULL,
+  `province` varchar(100) DEFAULT NULL,
+  `country` varchar(100) DEFAULT 'España',
+  `is_default` tinyint(1) DEFAULT '0',
+  `default_user_id` bigint unsigned GENERATED ALWAYS AS ((case when (`is_default` = true) then `user_id` else NULL end)) VIRTUAL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `fk_order_items_order_id` (`order_id`),
-  KEY `fk_order_items_product_id` (`product_id`),
-  CONSTRAINT `fk_order_items_order_id` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_order_items_product_id` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_order_items_price` CHECK ((`unit_price` >= 0)),
-  CONSTRAINT `chk_order_items_quantity` CHECK ((`quantity` > 0)),
-  CONSTRAINT `chk_order_items_subtotal` CHECK ((`subtotal` = (`unit_price` * `quantity`))),
-  CONSTRAINT `nn_order_items_product_name` CHECK ((`product_name` is not null)),
-  CONSTRAINT `nn_order_items_product_sku` CHECK ((`product_sku` is not null)),
-  CONSTRAINT `nn_order_items_quantity` CHECK ((`quantity` is not null)),
-  CONSTRAINT `nn_order_items_subtotal` CHECK ((`subtotal` is not null)),
-  CONSTRAINT `nn_order_items_unit_price` CHECK ((`unit_price` is not null))
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  UNIQUE KEY `uk_addresses_one_default` (`default_user_id`),
+  KEY `fk_addresses_user_id` (`user_id`),
+  CONSTRAINT `fk_addresses_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `nn_addresses_city` CHECK ((`city` is not null)),
+  CONSTRAINT `nn_addresses_country` CHECK ((`country` is not null)),
+  CONSTRAINT `nn_addresses_phone` CHECK ((`phone` is not null)),
+  CONSTRAINT `nn_addresses_postal_code` CHECK ((`postal_code` is not null)),
+  CONSTRAINT `nn_addresses_province` CHECK ((`province` is not null)),
+  CONSTRAINT `nn_addresses_recipient_name` CHECK ((`recipient_name` is not null)),
+  CONSTRAINT `nn_addresses_street` CHECK ((`street` is not null))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE `orders` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -268,6 +214,45 @@ CREATE TABLE `orders` (
   CONSTRAINT `nn_orders_total` CHECK ((`total` is not null))
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE `cart_items` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `cart_id` bigint unsigned NOT NULL,
+  `product_id` bigint unsigned NOT NULL,
+  `quantity` int unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_cart_items_cart_product` (`cart_id`,`product_id`),
+  KEY `fk_cart_items_product_id` (`product_id`),
+  CONSTRAINT `fk_cart_items_cart_id` FOREIGN KEY (`cart_id`) REFERENCES `carts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_cart_items_product_id` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `chk_cart_items_quantity` CHECK ((`quantity` > 0)),
+  CONSTRAINT `nn_cart_items_quantity` CHECK ((`quantity` is not null))
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `order_items` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `order_id` bigint unsigned NOT NULL,
+  `product_id` bigint unsigned NOT NULL,
+  `product_name` varchar(180) DEFAULT NULL,
+  `product_sku` varchar(80) DEFAULT NULL,
+  `unit_price` decimal(10,2) DEFAULT NULL,
+  `quantity` int unsigned DEFAULT NULL,
+  `subtotal` decimal(10,2) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_order_items_order_id` (`order_id`),
+  KEY `fk_order_items_product_id` (`product_id`),
+  CONSTRAINT `fk_order_items_order_id` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_order_items_product_id` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `chk_order_items_price` CHECK ((`unit_price` >= 0)),
+  CONSTRAINT `chk_order_items_quantity` CHECK ((`quantity` > 0)),
+  CONSTRAINT `chk_order_items_subtotal` CHECK ((`subtotal` = (`unit_price` * `quantity`))),
+  CONSTRAINT `nn_order_items_product_name` CHECK ((`product_name` is not null)),
+  CONSTRAINT `nn_order_items_product_sku` CHECK ((`product_sku` is not null)),
+  CONSTRAINT `nn_order_items_quantity` CHECK ((`quantity` is not null)),
+  CONSTRAINT `nn_order_items_subtotal` CHECK ((`subtotal` is not null)),
+  CONSTRAINT `nn_order_items_unit_price` CHECK ((`unit_price` is not null))
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `payments` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint unsigned NOT NULL,
@@ -287,6 +272,71 @@ CREATE TABLE `payments` (
   CONSTRAINT `nn_payments_status` CHECK ((`status` is not null))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE `coupon_redemptions` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `coupon_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `order_id` bigint unsigned NOT NULL,
+  `discount_applied` decimal(10,2) DEFAULT NULL,
+  `redeemed_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_coupon_redemptions_coupon_user` (`coupon_id`,`user_id`),
+  UNIQUE KEY `uk_coupon_redemptions_order` (`order_id`),
+  KEY `fk_coupon_redemptions_user_id` (`user_id`),
+  CONSTRAINT `fk_coupon_redemptions_coupon_id` FOREIGN KEY (`coupon_id`) REFERENCES `coupons` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_coupon_redemptions_order_id` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_coupon_redemptions_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `chk_coupon_redemptions_discount` CHECK ((`discount_applied` >= 0)),
+  CONSTRAINT `nn_coupon_redemptions_discount` CHECK ((`discount_applied` is not null))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `event_registrations` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `event_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `registration_date` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `status` enum('CONFIRMED','WAITLIST','CANCELLED','ATTENDED','NO_SHOW') DEFAULT 'CONFIRMED',
+  `payment_status` enum('NOT_REQUIRED','PENDING','PAID','REFUNDED') DEFAULT 'NOT_REQUIRED',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_event_registrations_event_user` (`event_id`,`user_id`),
+  KEY `fk_event_registrations_user_id` (`user_id`),
+  CONSTRAINT `fk_event_registrations_event_id` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_event_registrations_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_event_registrations_payment` CHECK ((`payment_status` in (_utf8mb4'NOT_REQUIRED',_utf8mb4'PENDING',_utf8mb4'PAID',_utf8mb4'REFUNDED'))),
+  CONSTRAINT `chk_event_registrations_status` CHECK ((`status` in (_utf8mb4'CONFIRMED',_utf8mb4'WAITLIST',_utf8mb4'CANCELLED',_utf8mb4'ATTENDED',_utf8mb4'NO_SHOW'))),
+  CONSTRAINT `nn_event_registrations_payment_status` CHECK ((`payment_status` is not null)),
+  CONSTRAINT `nn_event_registrations_status` CHECK ((`status` is not null))
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `event_results` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `event_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `position` int unsigned DEFAULT NULL,
+  `points` decimal(8,2) DEFAULT '0.00',
+  `prize` varchar(180) DEFAULT NULL,
+  `notes` text,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_event_results_event_user` (`event_id`,`user_id`),
+  UNIQUE KEY `uk_event_results_event_position` (`event_id`,`position`),
+  CONSTRAINT `fk_event_results_registration` FOREIGN KEY (`event_id`, `user_id`) REFERENCES `event_registrations` (`event_id`, `user_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_event_results_points` CHECK ((`points` >= 0)),
+  CONSTRAINT `chk_event_results_position` CHECK ((`position` > 0)),
+  CONSTRAINT `nn_event_results_points` CHECK ((`points` is not null)),
+  CONSTRAINT `nn_event_results_position` CHECK ((`position` is not null))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `favorites` (
+  `user_id` bigint unsigned NOT NULL,
+  `product_id` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`,`product_id`),
+  KEY `fk_favorites_product_id` (`product_id`),
+  CONSTRAINT `fk_favorites_product_id` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_favorites_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE `product_images` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `product_id` bigint unsigned NOT NULL,
@@ -303,32 +353,6 @@ CREATE TABLE `product_images` (
   CONSTRAINT `nn_product_images_is_main` CHECK ((`is_main` is not null)),
   CONSTRAINT `nn_product_images_position` CHECK ((`position` is not null))
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `products` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `category_id` bigint unsigned NOT NULL,
-  `name` varchar(180) DEFAULT NULL,
-  `sku` varchar(80) DEFAULT NULL,
-  `description` text,
-  `price` decimal(10,2) DEFAULT NULL,
-  `stock` int unsigned DEFAULT '0',
-  `status` enum('ACTIVE','INACTIVE','OUT_OF_STOCK') DEFAULT 'ACTIVE',
-  `is_featured` tinyint(1) DEFAULT '0',
-  `is_new` tinyint(1) DEFAULT '0',
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_products_sku` (`sku`),
-  KEY `fk_products_category_id` (`category_id`),
-  CONSTRAINT `fk_products_category_id` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `chk_products_price` CHECK ((`price` >= 0)),
-  CONSTRAINT `chk_products_status` CHECK ((`status` in (_utf8mb4'ACTIVE',_utf8mb4'INACTIVE',_utf8mb4'OUT_OF_STOCK'))),
-  CONSTRAINT `nn_products_name` CHECK ((`name` is not null)),
-  CONSTRAINT `nn_products_price` CHECK ((`price` is not null)),
-  CONSTRAINT `nn_products_sku` CHECK ((`sku` is not null)),
-  CONSTRAINT `nn_products_status` CHECK ((`status` is not null)),
-  CONSTRAINT `nn_products_stock` CHECK ((`stock` is not null))
-) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE `stock_movements` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -351,28 +375,5 @@ CREATE TABLE `stock_movements` (
   CONSTRAINT `nn_stock_movements_quantity` CHECK ((`quantity` is not null)),
   CONSTRAINT `nn_stock_movements_type` CHECK ((`movement_type` is not null))
 ) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
-CREATE TABLE `users` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `first_name` varchar(80) DEFAULT NULL,
-  `last_name` varchar(120) DEFAULT NULL,
-  `email` varchar(190) DEFAULT NULL,
-  `password_hash` varchar(255) DEFAULT NULL,
-  `phone` varchar(25) DEFAULT NULL,
-  `avatar_url` varchar(500) DEFAULT NULL,
-  `role` enum('CUSTOMER','ADMIN') DEFAULT 'CUSTOMER',
-  `status` enum('ACTIVE','INACTIVE','BLOCKED') DEFAULT 'ACTIVE',
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_users_email` (`email`),
-  CONSTRAINT `chk_users_role` CHECK ((`role` in (_utf8mb4'CUSTOMER',_utf8mb4'ADMIN'))),
-  CONSTRAINT `chk_users_status` CHECK ((`status` in (_utf8mb4'ACTIVE',_utf8mb4'INACTIVE',_utf8mb4'BLOCKED'))),
-  CONSTRAINT `nn_users_email` CHECK ((`email` is not null)),
-  CONSTRAINT `nn_users_first_name` CHECK ((`first_name` is not null)),
-  CONSTRAINT `nn_users_password_hash` CHECK ((`password_hash` is not null)),
-  CONSTRAINT `nn_users_role` CHECK ((`role` is not null)),
-  CONSTRAINT `nn_users_status` CHECK ((`status` is not null))
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 SET FOREIGN_KEY_CHECKS=1;

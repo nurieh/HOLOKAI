@@ -149,20 +149,12 @@ Su desarrollo abarca diferentes fases del ciclo de vida del software: análisis 
 
 ---
 
-## Preparar la demostración local
+## Ejecutar y preparar una demostración
 
-Los pasos y las comprobaciones de entrega están en [`ENTREGA/DOCUMENTACION/README.md`](ENTREGA/DOCUMENTACION/README.md). La base `holokai` recibió cinco categorías, diez productos, imágenes remotas de referencia y movimientos iniciales de stock. Para terminar el conjunto, crea primero el ADMIN desde el bootstrap interactivo y vuelve a ejecutar el seed para añadir los tres torneos.
+La guía de entrega está en [`ENTREGA/DOCUMENTACION/README.md`](ENTREGA/DOCUMENTACION/README.md). La API usa variables privadas y no se distribuyen archivos `.env`. Android en emulador usa `10.0.2.2:8000`; WinForms usa `127.0.0.1:8000`.
 
-Desde PowerShell:
+El seed y el bootstrap están limitados al entorno aislado `holokai_test`: requieren `API/.env.mysql-test`, `APP_ENV=test`, base de datos `holokai_test` y usuario dedicado `holokai_test_api`; además verifican la base seleccionada por MySQL antes de escribir. No ejecutes estos scripts con `API/.env` ni cambies el nombre a `holokai`. La preparación de la base aislada necesita un administrador MySQL; consulta [`API/tests/mysql/README.md`](API/tests/mysql/README.md).
 
-```powershell
-Set-Location 'D:\2DAM\PROYECTO GUIADO\HOLOKAI\API'
-.\.venv\Scripts\python.exe .\bootstrap_admin.py
-.\.venv\Scripts\python.exe .\seed_demo_data.py
-```
-
-El bootstrap pide email y contraseña sin mostrarlos, aplica el hash del registro normal y se niega si ya existe un administrador. No hay credenciales predeterminadas. Configura `API\.env` localmente y no distribuyas ese archivo. Android de emulador usa `10.0.2.2:8000`; WinForms usa `127.0.0.1:8000`.
-
-**Estado real:** la prueba automatizada valida el seed repetible y el hash en una base SQLite temporal. MySQL ya contiene 5 categorías, 10 productos, 2 imágenes y 10 movimientos; el login admin y WinForms autenticado esperan que el operador ejecute el bootstrap. Los tres torneos también quedan pendientes hasta entonces.
+El seed contiene 29 productos, 5 eventos, 6 resultados y 12 pedidos reproducibles. Su idempotencia y relaciones se verifican en SQLite en memoria. No se ha cargado este contenido en MySQL en esta preparación; la escritura MySQL sigue pendiente de permisos de `holokai_test`.
 
 **HOLOKAI**

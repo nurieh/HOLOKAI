@@ -14,32 +14,17 @@ import urllib.request
 from decimal import Decimal
 from pathlib import Path
 
-from dotenv import dotenv_values
-
 API_DIR = Path(__file__).resolve().parent
-TEST_ENV = API_DIR / ".env.mysql-test"
 SCHEMA_FILE = API_DIR / "tests" / "mysql" / "schema.json"
 
 
 def load_test_environment() -> None:
-    if not TEST_ENV.is_file():
-        raise SystemExit(
-            "No existe API/.env.mysql-test. Prepara la base aislada siguiendo "
-            "API/tests/mysql/README.md. No se ha conectado a MySQL."
-        )
-    values = dotenv_values(TEST_ENV)
-    for key, value in values.items():
-        if value is not None:
-            os.environ[key] = value
-    if os.environ.get("DB_NAME") != "holokai_test":
-        raise SystemExit(
-            "SEGURIDAD: DB_NAME debe ser exactamente holokai_test. "
-            "No se ha abierto ninguna conexión de escritura."
-        )
-    required = ("SECRET_KEY", "DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT")
-    missing = [key for key in required if not os.environ.get(key)]
-    if missing:
-        raise SystemExit("Faltan campos en API/.env.mysql-test: " + ", ".join(missing))
+    from mysql_test_config import load_test_environment as load_isolated_test_environment
+
+    try:
+        load_isolated_test_environment()
+    except RuntimeError as exc:
+        raise SystemExit(str(exc)) from exc
 
 
 def assert_schema(engine) -> None:
@@ -47,9 +32,12 @@ def assert_schema(engine) -> None:
 
     expected = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
     with engine.connect() as connection:
-        database = connection.execute(text("SELECT DATABASE()")).scalar_one()
-        if database != "holokai_test":
-            raise SystemExit(f"SEGURIDAD: conexión a {database!r}, se cancela.")
+        from mysql_test_config import assert_selected_test_database
+
+        try:
+            assert_selected_test_database(connection)
+        except RuntimeError as exc:
+            raise SystemExit(str(exc)) from exc
         inspector = inspect(connection)
         actual_tables = sorted(inspector.get_table_names())
         if actual_tables != sorted(expected):

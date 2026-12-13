@@ -5,8 +5,10 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker, declarative_base
+from app.core.database_safety import validate_database_settings
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+validate_database_settings(os.environ)
 
 _required_db_settings = ("DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT", "DB_NAME")
 _missing_db_settings = [name for name in _required_db_settings if not os.getenv(name)]

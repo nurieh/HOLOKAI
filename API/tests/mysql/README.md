@@ -2,7 +2,7 @@
 
 This procedure snapshots **DDL only** from the configured database into `schema.sql` and `schema.json`. No production rows are copied. The integration runner refuses to start unless `DB_NAME` is exactly `holokai_test` and the schema matches the captured columns, indexes and foreign keys.
 
-The current application account has grants only on `holokai.*`; it cannot create an isolated database. An administrator must prepare the test schema once. Do not grant the test app account access to the production schema.
+The current application account has grants only on `holokai.*`; it cannot create an isolated database. An administrator must prepare the test schema once. Do not grant the test app account access to the production schema. No database or permissions are changed by the repository scripts.
 
 ## Prepare the isolated schema (PowerShell)
 
@@ -22,7 +22,9 @@ Copy-Item .\API\.env.mysql-test.example .\API\.env.mysql-test
 notepad .\API\.env.mysql-test
 ```
 
-Set only the dedicated test account credentials and a random test-only `SECRET_KEY`. Do not copy production `.env` values. The test account must have no grants on `holokai.*`.
+Set `APP_ENV=test`, only the dedicated test account credentials, and a random test-only `SECRET_KEY`. Do not copy production `.env` values. The test account must have no grants on `holokai.*`. The API refuses test mode unless both `DB_NAME=holokai_test` and `DB_USER=holokai_test_api`; seed/bootstrap additionally verify the server's selected database before writing.
+
+You can inspect the test account's grants with the read-only statement in `show_test_user_grants.sql` (adjust the host only if the MySQL account was intentionally created with a different host).
 
 ## Run
 
@@ -31,7 +33,7 @@ Set-Location .\API
 .\.venv\Scripts\python.exe .\mysql_integration.py
 ```
 
-The run creates uniquely labelled `QA_...` records only inside `holokai_test`; it checks them through the HTTP API and direct SQL, then starts a separate API process and confirms persisted reads after the restart. It intentionally retains QA rows so the results can be inspected. Passwords and access tokens are generated in memory and never printed.
+After the isolated database and environment file exist, `seed_demo_data.py` can create the demo dataset (29 products, 5 events, 6 results and 12 orders). `bootstrap_admin.py` creates the first admin only inside this test DB. The integration runner creates uniquely labelled `QA_...` records in `holokai_test`; it checks them through the HTTP API and direct SQL, then starts a separate API process and confirms persisted reads after restart. It intentionally retains QA rows so results can be inspected. Passwords and access tokens are generated in memory and never printed. These write commands have not been run while the isolated credentials are unavailable.
 
 ## Restore the test environment
 
