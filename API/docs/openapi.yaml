@@ -1,58 +1,57 @@
----
 openapi: 3.1.0
 info:
   title: HOLOKAI API
   description: API REST para la plataforma HOLOKAI
   version: 1.0.0
 paths:
-  "/api/v1/products/":
+  /api/v1/products/:
     get:
       tags:
-      - Products
+        - Products
       summary: Get Products
       operationId: get_products_api_v1_products__get
       parameters:
-      - name: category_id
-        in: query
-        required: false
-        schema:
-          anyOf:
-          - type: integer
-          - type: 'null'
-          title: Category Id
-      - name: status
-        in: query
-        required: false
-        schema:
-          anyOf:
-          - "$ref": "#/components/schemas/ProductStatus"
-          - type: 'null'
-          title: Status
-      - name: search
-        in: query
-        required: false
-        schema:
-          anyOf:
-          - type: string
-          - type: 'null'
-          title: Search
-      - name: page
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-          default: 1
-          title: Page
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-          maximum: 100
-          minimum: 1
-          default: 20
-          title: Limit
+        - name: category_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: integer
+              - type: 'null'
+            title: Category Id
+        - name: status
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - $ref: '#/components/schemas/ProductStatus'
+              - type: 'null'
+            title: Status
+        - name: search
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Search
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            title: Page
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 100
+            minimum: 1
+            default: 20
+            title: Limit
       responses:
         '200':
           description: Successful Response
@@ -61,44 +60,44 @@ paths:
               schema:
                 type: array
                 items:
-                  "$ref": "#/components/schemas/ProductResponse"
+                  $ref: '#/components/schemas/ProductResponse'
                 title: Response Get Products Api V1 Products  Get
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     post:
       tags:
-      - Products
+        - Products
       summary: Create Product
       operationId: create_product_api_v1_products__post
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/ProductCreate"
+              $ref: '#/components/schemas/ProductCreate'
       responses:
         '201':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/ProductResponse"
+                $ref: '#/components/schemas/ProductResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/products/featured":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/products/featured:
     get:
       tags:
-      - Products
+        - Products
       summary: Get Featured Products
       operationId: get_featured_products_api_v1_products_featured_get
       responses:
@@ -108,13 +107,13 @@ paths:
             application/json:
               schema:
                 items:
-                  "$ref": "#/components/schemas/ProductResponse"
+                  $ref: '#/components/schemas/ProductResponse'
                 type: array
                 title: Response Get Featured Products Api V1 Products Featured Get
-  "/api/v1/products/new":
+  /api/v1/products/new:
     get:
       tags:
-      - Products
+        - Products
       summary: Get New Products
       operationId: get_new_products_api_v1_products_new_get
       responses:
@@ -124,82 +123,82 @@ paths:
             application/json:
               schema:
                 items:
-                  "$ref": "#/components/schemas/ProductResponse"
+                  $ref: '#/components/schemas/ProductResponse'
                 type: array
                 title: Response Get New Products Api V1 Products New Get
-  "/api/v1/products/{product_id}":
+  /api/v1/products/{product_id}:
     get:
       tags:
-      - Products
+        - Products
       summary: Get Product
       operationId: get_product_api_v1_products__product_id__get
       parameters:
-      - name: product_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Product Id
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Product Id
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/ProductResponse"
+                $ref: '#/components/schemas/ProductResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     put:
       tags:
-      - Products
+        - Products
       summary: Update Product
       operationId: update_product_api_v1_products__product_id__put
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: product_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Product Id
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Product Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/ProductUpdate"
+              $ref: '#/components/schemas/ProductUpdate'
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/ProductResponse"
+                $ref: '#/components/schemas/ProductResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     delete:
       tags:
-      - Products
+        - Products
       summary: Delete Product
       operationId: delete_product_api_v1_products__product_id__delete
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: product_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Product Id
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Product Id
       responses:
         '200':
           description: Successful Response
@@ -211,11 +210,11 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/categories/":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/categories/:
     get:
       tags:
-      - Categories
+        - Categories
       summary: Get Categories
       operationId: get_categories_api_v1_categories__get
       responses:
@@ -225,19 +224,19 @@ paths:
             application/json:
               schema:
                 items:
-                  "$ref": "#/components/schemas/CategoryResponse"
+                  $ref: '#/components/schemas/CategoryResponse'
                 type: array
                 title: Response Get Categories Api V1 Categories  Get
     post:
       tags:
-      - Categories
+        - Categories
       summary: Create Category
       operationId: create_category_api_v1_categories__post
       requestBody:
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/CategoryCreate"
+              $ref: '#/components/schemas/CategoryCreate'
         required: true
       responses:
         '201':
@@ -245,88 +244,88 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/CategoryResponse"
+                $ref: '#/components/schemas/CategoryResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
       security:
-      - OAuth2PasswordBearer: []
-  "/api/v1/categories/{category_id}":
+        - OAuth2PasswordBearer: []
+  /api/v1/categories/{category_id}:
     get:
       tags:
-      - Categories
+        - Categories
       summary: Get Category
       operationId: get_category_api_v1_categories__category_id__get
       parameters:
-      - name: category_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Category Id
+        - name: category_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Category Id
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/CategoryResponse"
+                $ref: '#/components/schemas/CategoryResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     put:
       tags:
-      - Categories
+        - Categories
       summary: Update Category
       operationId: update_category_api_v1_categories__category_id__put
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: category_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Category Id
+        - name: category_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Category Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/CategoryUpdate"
+              $ref: '#/components/schemas/CategoryUpdate'
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/CategoryResponse"
+                $ref: '#/components/schemas/CategoryResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     delete:
       tags:
-      - Categories
+        - Categories
       summary: Delete Category
       operationId: delete_category_api_v1_categories__category_id__delete
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: category_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Category Id
+        - name: category_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Category Id
       responses:
         '200':
           description: Successful Response
@@ -338,21 +337,21 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/products/{product_id}/images/":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/products/{product_id}/images/:
     get:
       tags:
-      - Product Images
+        - Product Images
       summary: Get Product Images
       operationId: get_product_images_api_v1_products__product_id__images__get
       parameters:
-      - name: product_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: Product Id
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Product Id
       responses:
         '200':
           description: Successful Response
@@ -361,145 +360,145 @@ paths:
               schema:
                 type: array
                 items:
-                  "$ref": "#/components/schemas/ProductImageResponse"
+                  $ref: '#/components/schemas/ProductImageResponse'
                 title: Response Get Product Images Api V1 Products  Product Id  Images  Get
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     post:
       tags:
-      - Product Images
+        - Product Images
       summary: Create Product Image
       operationId: create_product_image_api_v1_products__product_id__images__post
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: product_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: Product Id
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Product Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/ProductImageCreate"
+              $ref: '#/components/schemas/ProductImageCreate'
       responses:
         '201':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/ProductImageResponse"
+                $ref: '#/components/schemas/ProductImageResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/products/{product_id}/images/{image_id}":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/products/{product_id}/images/{image_id}:
     get:
       tags:
-      - Product Images
+        - Product Images
       summary: Get Product Image By Id
       operationId: get_product_image_by_id_api_v1_products__product_id__images__image_id__get
       parameters:
-      - name: product_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: Product Id
-      - name: image_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: Image Id
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Product Id
+        - name: image_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Image Id
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/ProductImageResponse"
+                $ref: '#/components/schemas/ProductImageResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     put:
       tags:
-      - Product Images
+        - Product Images
       summary: Update Product Image
       operationId: update_product_image_api_v1_products__product_id__images__image_id__put
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: product_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: Product Id
-      - name: image_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: Image Id
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Product Id
+        - name: image_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Image Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/ProductImageUpdate"
+              $ref: '#/components/schemas/ProductImageUpdate'
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/ProductImageResponse"
+                $ref: '#/components/schemas/ProductImageResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     delete:
       tags:
-      - Product Images
+        - Product Images
       summary: Delete Product Image
       operationId: delete_product_image_api_v1_products__product_id__images__image_id__delete
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: product_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: Product Id
-      - name: image_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: Image Id
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Product Id
+        - name: image_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Image Id
       responses:
         '200':
           description: Successful Response
@@ -511,49 +510,49 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/users/":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/users/:
     get:
       tags:
-      - Users
+        - Users
       summary: Get Users
       operationId: get_users_api_v1_users__get
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: search
-        in: query
-        required: false
-        schema:
-          type: string
-          title: Search
-      - name: role
-        in: query
-        required: false
-        schema:
-          "$ref": "#/components/schemas/UserRole"
-      - name: status
-        in: query
-        required: false
-        schema:
-          "$ref": "#/components/schemas/UserStatus"
-      - name: page
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-          default: 1
-          title: Page
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-          maximum: 100
-          minimum: 1
-          default: 20
-          title: Limit
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+            title: Search
+        - name: role
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/UserRole'
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/UserStatus'
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            title: Page
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 100
+            minimum: 1
+            default: 20
+            title: Limit
       responses:
         '200':
           description: Successful Response
@@ -562,17 +561,17 @@ paths:
               schema:
                 type: array
                 items:
-                  "$ref": "#/components/schemas/UserResponse"
+                  $ref: '#/components/schemas/UserResponse'
                 title: Response Get Users Api V1 Users  Get
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     post:
       tags:
-      - Users
+        - Users
       summary: Create User
       operationId: create_user_api_v1_users__post
       requestBody:
@@ -580,24 +579,24 @@ paths:
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/UserCreate"
+              $ref: '#/components/schemas/UserCreate'
       responses:
         '201':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/UserResponse"
+                $ref: '#/components/schemas/UserResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/users/me":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/users/me:
     get:
       tags:
-      - Users
+        - Users
       summary: Get My Profile
       operationId: get_my_profile_api_v1_users_me_get
       responses:
@@ -606,19 +605,19 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/UserResponse"
+                $ref: '#/components/schemas/UserResponse'
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
     put:
       tags:
-      - Users
+        - Users
       summary: Update My Profile
       operationId: update_my_profile_api_v1_users_me_put
       requestBody:
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/UserProfileUpdate"
+              $ref: '#/components/schemas/UserProfileUpdate'
         required: true
       responses:
         '200':
@@ -626,26 +625,26 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/UserResponse"
+                $ref: '#/components/schemas/UserResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
       security:
-      - OAuth2PasswordBearer: []
-  "/api/v1/users/me/change-password":
+        - OAuth2PasswordBearer: []
+  /api/v1/users/me/change-password:
     put:
       tags:
-      - Users
+        - Users
       summary: Change My Password
       operationId: change_my_password_api_v1_users_me_change_password_put
       requestBody:
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/UserPasswordChange"
+              $ref: '#/components/schemas/UserPasswordChange'
         required: true
       responses:
         '200':
@@ -658,87 +657,87 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
       security:
-      - OAuth2PasswordBearer: []
-  "/api/v1/users/{user_id}":
+        - OAuth2PasswordBearer: []
+  /api/v1/users/{user_id}:
     get:
       tags:
-      - Users
+        - Users
       summary: Get User
       operationId: get_user_api_v1_users__user_id__get
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: user_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: User Id
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: User Id
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/UserResponse"
+                $ref: '#/components/schemas/UserResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     put:
       tags:
-      - Users
+        - Users
       summary: Update User
       operationId: update_user_api_v1_users__user_id__put
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: user_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: User Id
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: User Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/UserUpdate"
+              $ref: '#/components/schemas/UserUpdate'
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/UserResponse"
+                $ref: '#/components/schemas/UserResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     delete:
       tags:
-      - Users
+        - Users
       summary: Delete User
       operationId: delete_user_api_v1_users__user_id__delete
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: user_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: User Id
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: User Id
       responses:
         '200':
           description: Successful Response
@@ -750,18 +749,18 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/auth/login":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/login:
     post:
       tags:
-      - Authentication
+        - Authentication
       summary: Login
       operationId: login_api_v1_auth_login_post
       requestBody:
         content:
           application/x-www-form-urlencoded:
             schema:
-              "$ref": "#/components/schemas/Body_login_api_v1_auth_login_post"
+              $ref: '#/components/schemas/Body_login_api_v1_auth_login_post'
         required: true
       responses:
         '200':
@@ -774,41 +773,41 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/orders/":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/orders/:
     get:
       tags:
-      - Orders
+        - Orders
       summary: Get Orders
       operationId: get_orders_api_v1_orders__get
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: status
-        in: query
-        required: false
-        schema:
-          anyOf:
-          - "$ref": "#/components/schemas/OrderStatus"
-          - type: 'null'
-          title: Status
-      - name: page
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-          default: 1
-          title: Page
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-          maximum: 100
-          minimum: 1
-          default: 20
-          title: Limit
+        - name: status
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - $ref: '#/components/schemas/OrderStatus'
+              - type: 'null'
+            title: Status
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            title: Page
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 100
+            minimum: 1
+            default: 20
+            title: Limit
       responses:
         '200':
           description: Successful Response
@@ -817,119 +816,119 @@ paths:
               schema:
                 type: array
                 items:
-                  "$ref": "#/components/schemas/OrderResponse"
+                  $ref: '#/components/schemas/OrderResponse'
                 title: Response Get Orders Api V1 Orders  Get
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     post:
       tags:
-      - Orders
+        - Orders
       summary: Create Order
       operationId: create_order_api_v1_orders__post
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/OrderCreate"
+              $ref: '#/components/schemas/OrderCreate'
       responses:
         '201':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/OrderResponse"
+                $ref: '#/components/schemas/OrderResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/orders/{order_id}":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/orders/{order_id}:
     get:
       tags:
-      - Orders
+        - Orders
       summary: Get Order
       operationId: get_order_api_v1_orders__order_id__get
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: order_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: Order Id
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Order Id
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/OrderResponse"
+                $ref: '#/components/schemas/OrderResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     put:
       tags:
-      - Orders
+        - Orders
       summary: Update Order
       operationId: update_order_api_v1_orders__order_id__put
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: order_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: Order Id
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Order Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/OrderUpdate"
+              $ref: '#/components/schemas/OrderUpdate'
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/OrderResponse"
+                $ref: '#/components/schemas/OrderResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/orders/{order_id}/cancel":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/orders/{order_id}/cancel:
     post:
       tags:
-      - Orders
+        - Orders
       summary: Cancel Order
       operationId: cancel_order_api_v1_orders__order_id__cancel_post
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: order_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          exclusiveMinimum: 0
-          title: Order Id
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Order Id
       responses:
         '200':
           description: Successful Response
@@ -941,41 +940,41 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/payments/":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/payments/:
     get:
       tags:
-      - Payments
+        - Payments
       summary: Get Payments
       operationId: get_payments_api_v1_payments__get
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: payment_status
-        in: query
-        required: false
-        schema:
-          anyOf:
-          - "$ref": "#/components/schemas/PaymentStatus"
-          - type: 'null'
-          title: Payment Status
-      - name: skip
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 0
-          default: 0
-          title: Skip
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-          maximum: 100
-          minimum: 1
-          default: 100
-          title: Limit
+        - name: payment_status
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - $ref: '#/components/schemas/PaymentStatus'
+              - type: 'null'
+            title: Payment Status
+        - name: skip
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+            title: Skip
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 100
+            minimum: 1
+            default: 100
+            title: Limit
       responses:
         '200':
           description: Successful Response
@@ -984,135 +983,135 @@ paths:
               schema:
                 type: array
                 items:
-                  "$ref": "#/components/schemas/PaymentResponse"
+                  $ref: '#/components/schemas/PaymentResponse'
                 title: Response Get Payments Api V1 Payments  Get
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     post:
       tags:
-      - Payments
+        - Payments
       summary: Create Payment
       operationId: create_payment_api_v1_payments__post
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/PaymentCreate"
+              $ref: '#/components/schemas/PaymentCreate'
       responses:
         '201':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/PaymentResponse"
+                $ref: '#/components/schemas/PaymentResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/payments/{payment_id}":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/payments/{payment_id}:
     get:
       tags:
-      - Payments
+        - Payments
       summary: Get Payment
       operationId: get_payment_api_v1_payments__payment_id__get
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: payment_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Payment Id
+        - name: payment_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Payment Id
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/PaymentResponse"
+                $ref: '#/components/schemas/PaymentResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     put:
       tags:
-      - Payments
+        - Payments
       summary: Update Payment
       operationId: update_payment_api_v1_payments__payment_id__put
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: payment_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Payment Id
+        - name: payment_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Payment Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/PaymentUpdate"
+              $ref: '#/components/schemas/PaymentUpdate'
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/PaymentResponse"
+                $ref: '#/components/schemas/PaymentResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/addresses/":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/addresses/:
     get:
       tags:
-      - Addresses
+        - Addresses
       summary: Get Addresses
       operationId: get_addresses_api_v1_addresses__get
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: is_default
-        in: query
-        required: false
-        schema:
-          anyOf:
-          - type: boolean
-          - type: 'null'
-          title: Is Default
-      - name: skip
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 0
-          default: 0
-          title: Skip
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-          maximum: 100
-          minimum: 1
-          default: 100
-          title: Limit
+        - name: is_default
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: boolean
+              - type: 'null'
+            title: Is Default
+        - name: skip
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+            title: Skip
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 100
+            minimum: 1
+            default: 100
+            title: Limit
       responses:
         '200':
           description: Successful Response
@@ -1121,115 +1120,115 @@ paths:
               schema:
                 type: array
                 items:
-                  "$ref": "#/components/schemas/AddressResponse"
+                  $ref: '#/components/schemas/AddressResponse'
                 title: Response Get Addresses Api V1 Addresses  Get
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     post:
       tags:
-      - Addresses
+        - Addresses
       summary: Create Address
       operationId: create_address_api_v1_addresses__post
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/AddressCreate"
+              $ref: '#/components/schemas/AddressCreate'
       responses:
         '201':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/AddressResponse"
+                $ref: '#/components/schemas/AddressResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/addresses/{address_id}":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/addresses/{address_id}:
     get:
       tags:
-      - Addresses
+        - Addresses
       summary: Get Address
       operationId: get_address_api_v1_addresses__address_id__get
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: address_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Address Id
+        - name: address_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Address Id
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/AddressResponse"
+                $ref: '#/components/schemas/AddressResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     put:
       tags:
-      - Addresses
+        - Addresses
       summary: Update Address
       operationId: update_address_api_v1_addresses__address_id__put
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: address_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Address Id
+        - name: address_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Address Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/AddressUpdate"
+              $ref: '#/components/schemas/AddressUpdate'
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/AddressResponse"
+                $ref: '#/components/schemas/AddressResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     delete:
       tags:
-      - Addresses
+        - Addresses
       summary: Delete Address
       operationId: delete_address_api_v1_addresses__address_id__delete
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: address_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Address Id
+        - name: address_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Address Id
       responses:
         '200':
           description: Successful Response
@@ -1241,47 +1240,47 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/events/":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/events/:
     get:
       tags:
-      - Events
+        - Events
       summary: Get Events
       operationId: get_events_api_v1_events__get
       parameters:
-      - name: event_status
-        in: query
-        required: false
-        schema:
-          anyOf:
-          - "$ref": "#/components/schemas/EventStatus"
-          - type: 'null'
-          title: Event Status
-      - name: event_type
-        in: query
-        required: false
-        schema:
-          anyOf:
-          - "$ref": "#/components/schemas/EventType"
-          - type: 'null'
-          title: Event Type
-      - name: skip
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 0
-          default: 0
-          title: Skip
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-          maximum: 100
-          minimum: 1
-          default: 100
-          title: Limit
+        - name: event_status
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - $ref: '#/components/schemas/EventStatus'
+              - type: 'null'
+            title: Event Status
+        - name: event_type
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - $ref: '#/components/schemas/EventType'
+              - type: 'null'
+            title: Event Type
+        - name: skip
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+            title: Skip
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 100
+            minimum: 1
+            default: 100
+            title: Limit
       responses:
         '200':
           description: Successful Response
@@ -1290,113 +1289,113 @@ paths:
               schema:
                 type: array
                 items:
-                  "$ref": "#/components/schemas/EventResponse"
+                  $ref: '#/components/schemas/EventResponse'
                 title: Response Get Events Api V1 Events  Get
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     post:
       tags:
-      - Events
+        - Events
       summary: Create Event
       operationId: create_event_api_v1_events__post
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/EventCreate"
+              $ref: '#/components/schemas/EventCreate'
       responses:
         '201':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/EventResponse"
+                $ref: '#/components/schemas/EventResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/api/v1/events/{event_id}":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/events/{event_id}:
     get:
       tags:
-      - Events
+        - Events
       summary: Get Event
       operationId: get_event_api_v1_events__event_id__get
       parameters:
-      - name: event_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Event Id
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Event Id
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/EventResponse"
+                $ref: '#/components/schemas/EventResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     put:
       tags:
-      - Events
+        - Events
       summary: Update Event
       operationId: update_event_api_v1_events__event_id__put
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: event_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Event Id
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Event Id
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              "$ref": "#/components/schemas/EventUpdate"
+              $ref: '#/components/schemas/EventUpdate'
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/EventResponse"
+                $ref: '#/components/schemas/EventResponse'
         '422':
           description: Validation Error
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
+                $ref: '#/components/schemas/HTTPValidationError'
     delete:
       tags:
-      - Events
+        - Events
       summary: Cancel Event
       operationId: cancel_event_api_v1_events__event_id__delete
       security:
-      - OAuth2PasswordBearer: []
+        - OAuth2PasswordBearer: []
       parameters:
-      - name: event_id
-        in: path
-        required: true
-        schema:
-          type: integer
-          title: Event Id
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Event Id
       responses:
         '200':
           description: Successful Response
@@ -1408,8 +1407,533 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/HTTPValidationError"
-  "/":
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/carts/:
+    post:
+      tags:
+        - Carts
+      summary: Create Cart
+      operationId: create_cart_api_v1_carts__post
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+      security:
+        - OAuth2PasswordBearer: []
+  /api/v1/carts/me:
+    get:
+      tags:
+        - Carts
+      summary: Get My Cart
+      operationId: get_my_cart_api_v1_carts_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+      security:
+        - OAuth2PasswordBearer: []
+  /api/v1/carts/history:
+    get:
+      tags:
+        - Carts
+      summary: Get Cart History
+      operationId: get_cart_history_api_v1_carts_history_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/CartResponse'
+                type: array
+                title: Response Get Cart History Api V1 Carts History Get
+      security:
+        - OAuth2PasswordBearer: []
+  /api/v1/carts/{cart_id}:
+    get:
+      tags:
+        - Carts
+      summary: Get Cart
+      operationId: get_cart_api_v1_carts__cart_id__get
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: cart_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Cart Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/carts/{cart_id}/checkout:
+    post:
+      tags:
+        - Carts
+      summary: Checkout Cart
+      operationId: checkout_cart_api_v1_carts__cart_id__checkout_post
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: cart_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Cart Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartCheckout'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/carts/{cart_id}/items:
+    post:
+      tags:
+        - Cart Items
+      summary: Add Cart Item
+      operationId: add_cart_item_api_v1_carts__cart_id__items_post
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: cart_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Cart Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartItemResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+        - Cart Items
+      summary: Get Cart Items
+      operationId: get_cart_items_api_v1_carts__cart_id__items_get
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: cart_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Cart Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CartItemResponse'
+                title: Response Get Cart Items Api V1 Carts  Cart Id  Items Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+        - Cart Items
+      summary: Clear Cart
+      operationId: clear_cart_api_v1_carts__cart_id__items_delete
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: cart_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Cart Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/carts/{cart_id}/items/{item_id}:
+    put:
+      tags:
+        - Cart Items
+      summary: Update Cart Item
+      operationId: update_cart_item_api_v1_carts__cart_id__items__item_id__put
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: cart_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Cart Id
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Item Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartItemResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+        - Cart Items
+      summary: Delete Cart Item
+      operationId: delete_cart_item_api_v1_carts__cart_id__items__item_id__delete
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: cart_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Cart Id
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Item Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/favorites/:
+    get:
+      tags:
+        - Favorites
+      summary: Get Favorites
+      operationId: get_favorites_api_v1_favorites__get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/FavoriteResponse'
+                type: array
+                title: Response Get Favorites Api V1 Favorites  Get
+      security:
+        - OAuth2PasswordBearer: []
+    post:
+      tags:
+        - Favorites
+      summary: Add Favorite
+      operationId: add_favorite_api_v1_favorites__post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FavoriteCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FavoriteResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - OAuth2PasswordBearer: []
+  /api/v1/favorites/{product_id}:
+    get:
+      tags:
+        - Favorites
+      summary: Get Favorite
+      operationId: get_favorite_api_v1_favorites__product_id__get
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Product Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FavoriteResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+        - Favorites
+      summary: Delete Favorite
+      operationId: delete_favorite_api_v1_favorites__product_id__delete
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            title: Product Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/coupons/:
+    get:
+      tags:
+        - Coupons
+      summary: Get Coupons
+      operationId: get_coupons_api_v1_coupons__get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/CouponResponse'
+                type: array
+                title: Response Get Coupons Api V1 Coupons  Get
+      security:
+        - OAuth2PasswordBearer: []
+    post:
+      tags:
+        - Coupons
+      summary: Create Coupon
+      operationId: create_coupon_api_v1_coupons__post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CouponCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CouponResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - OAuth2PasswordBearer: []
+  /api/v1/coupons/{coupon_id}:
+    get:
+      tags:
+        - Coupons
+      summary: Get Coupon
+      operationId: get_coupon_api_v1_coupons__coupon_id__get
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: coupon_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Coupon Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CouponResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+        - Coupons
+      summary: Update Coupon
+      operationId: update_coupon_api_v1_coupons__coupon_id__put
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: coupon_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Coupon Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CouponUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CouponResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+        - Coupons
+      summary: Deactivate Coupon
+      operationId: deactivate_coupon_api_v1_coupons__coupon_id__delete
+      security:
+        - OAuth2PasswordBearer: []
+      parameters:
+        - name: coupon_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            exclusiveMinimum: 0
+            title: Coupon Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/coupons/validate:
+    post:
+      tags:
+        - Coupons
+      summary: Validate Coupon Endpoint
+      operationId: validate_coupon_endpoint_api_v1_coupons_validate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CouponValidationRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CouponValidationResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - OAuth2PasswordBearer: []
+  /:
     get:
       summary: Home
       operationId: home__get
@@ -1419,7 +1943,7 @@ paths:
           content:
             application/json:
               schema: {}
-  "/health":
+  /health:
     get:
       summary: Health
       operationId: health_health_get
@@ -1474,12 +1998,12 @@ components:
           default: false
       type: object
       required:
-      - recipient_name
-      - phone
-      - street
-      - city
-      - postal_code
-      - province
+        - recipient_name
+        - phone
+        - street
+        - city
+        - postal_code
+        - province
       title: AddressCreate
     AddressResponse:
       properties:
@@ -1515,77 +2039,77 @@ components:
           title: Is Default
         created_at:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Created At
       type: object
       required:
-      - id
-      - user_id
-      - recipient_name
-      - phone
-      - street
-      - city
-      - postal_code
-      - province
-      - country
-      - is_default
+        - id
+        - user_id
+        - recipient_name
+        - phone
+        - street
+        - city
+        - postal_code
+        - province
+        - country
+        - is_default
       title: AddressResponse
     AddressUpdate:
       properties:
         recipient_name:
           anyOf:
-          - type: string
-            maxLength: 160
-            minLength: 2
-          - type: 'null'
+            - type: string
+              maxLength: 160
+              minLength: 2
+            - type: 'null'
           title: Recipient Name
         phone:
           anyOf:
-          - type: string
-            maxLength: 25
-            minLength: 1
-          - type: 'null'
+            - type: string
+              maxLength: 25
+              minLength: 1
+            - type: 'null'
           title: Phone
         street:
           anyOf:
-          - type: string
-            maxLength: 220
-            minLength: 1
-          - type: 'null'
+            - type: string
+              maxLength: 220
+              minLength: 1
+            - type: 'null'
           title: Street
         city:
           anyOf:
-          - type: string
-            maxLength: 100
-            minLength: 1
-          - type: 'null'
+            - type: string
+              maxLength: 100
+              minLength: 1
+            - type: 'null'
           title: City
         postal_code:
           anyOf:
-          - type: string
-            maxLength: 15
-            minLength: 1
-          - type: 'null'
+            - type: string
+              maxLength: 15
+              minLength: 1
+            - type: 'null'
           title: Postal Code
         province:
           anyOf:
-          - type: string
-            maxLength: 100
-            minLength: 1
-          - type: 'null'
+            - type: string
+              maxLength: 100
+              minLength: 1
+            - type: 'null'
           title: Province
         country:
           anyOf:
-          - type: string
-            maxLength: 100
-          - type: 'null'
+            - type: string
+              maxLength: 100
+            - type: 'null'
           title: Country
         is_default:
           anyOf:
-          - type: boolean
-          - type: 'null'
+            - type: boolean
+            - type: 'null'
           title: Is Default
       type: object
       title: AddressUpdate
@@ -1593,9 +2117,9 @@ components:
       properties:
         grant_type:
           anyOf:
-          - type: string
-            pattern: "^password$"
-          - type: 'null'
+            - type: string
+              pattern: ^password$
+            - type: 'null'
           title: Grant Type
         username:
           type: string
@@ -1610,20 +2134,158 @@ components:
           default: ''
         client_id:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Client Id
         client_secret:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           format: password
           title: Client Secret
       type: object
       required:
-      - username
-      - password
+        - username
+        - password
       title: Body_login_api_v1_auth_login_post
+    CartCheckout:
+      properties:
+        recipient_name:
+          type: string
+          maxLength: 160
+          minLength: 2
+          title: Recipient Name
+        phone:
+          type: string
+          maxLength: 25
+          minLength: 1
+          title: Phone
+        street:
+          type: string
+          maxLength: 220
+          minLength: 1
+          title: Street
+        city:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: City
+        postal_code:
+          type: string
+          maxLength: 15
+          minLength: 1
+          title: Postal Code
+        province:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Province
+        country:
+          type: string
+          maxLength: 100
+          title: Country
+          default: España
+        coupon_code:
+          anyOf:
+            - type: string
+              maxLength: 50
+              minLength: 1
+            - type: 'null'
+          title: Coupon Code
+      type: object
+      required:
+        - recipient_name
+        - phone
+        - street
+        - city
+        - postal_code
+        - province
+      title: CartCheckout
+    CartItemCreate:
+      properties:
+        product_id:
+          type: integer
+          title: Product Id
+        quantity:
+          type: integer
+          exclusiveMinimum: 0
+          title: Quantity
+          default: 1
+      type: object
+      required:
+        - product_id
+      title: CartItemCreate
+    CartItemResponse:
+      properties:
+        id:
+          type: integer
+          title: Id
+        cart_id:
+          type: integer
+          title: Cart Id
+        product_id:
+          type: integer
+          title: Product Id
+        quantity:
+          type: integer
+          title: Quantity
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+        - id
+        - cart_id
+        - product_id
+        - quantity
+        - created_at
+      title: CartItemResponse
+    CartItemUpdate:
+      properties:
+        quantity:
+          type: integer
+          exclusiveMinimum: 0
+          title: Quantity
+      type: object
+      required:
+        - quantity
+      title: CartItemUpdate
+    CartResponse:
+      properties:
+        id:
+          type: integer
+          title: Id
+        user_id:
+          type: integer
+          title: User Id
+        status:
+          $ref: '#/components/schemas/CartStatus'
+        created_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Created At
+        updated_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Updated At
+      type: object
+      required:
+        - id
+        - user_id
+        - status
+      title: CartResponse
+    CartStatus:
+      type: string
+      enum:
+        - ACTIVE
+        - CONVERTED
+        - ABANDONED
+      title: CartStatus
     CategoryCreate:
       properties:
         name:
@@ -1633,23 +2295,23 @@ components:
           title: Name
         description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Description
         image_url:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Image Url
         parent_id:
           anyOf:
-          - type: integer
-            exclusiveMinimum: 0
-          - type: 'null'
+            - type: integer
+              exclusiveMinimum: 0
+            - type: 'null'
           title: Parent Id
       type: object
       required:
-      - name
+        - name
       title: CategoryCreate
     CategoryResponse:
       properties:
@@ -1660,19 +2322,19 @@ components:
           title: Name
         description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Description
         image_url:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Image Url
         parent_id:
           anyOf:
-          - type: integer
-            exclusiveMinimum: 0
-          - type: 'null'
+            - type: integer
+              exclusiveMinimum: 0
+            - type: 'null'
           title: Parent Id
         id:
           type: integer
@@ -1682,42 +2344,265 @@ components:
           title: Is Active
       type: object
       required:
-      - name
-      - id
-      - is_active
+        - name
+        - id
+        - is_active
       title: CategoryResponse
     CategoryUpdate:
       properties:
         name:
           anyOf:
-          - type: string
-            maxLength: 100
-            minLength: 2
-          - type: 'null'
+            - type: string
+              maxLength: 100
+              minLength: 2
+            - type: 'null'
           title: Name
         description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Description
         image_url:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Image Url
         parent_id:
           anyOf:
-          - type: integer
-            exclusiveMinimum: 0
-          - type: 'null'
+            - type: integer
+              exclusiveMinimum: 0
+            - type: 'null'
           title: Parent Id
         is_active:
           anyOf:
-          - type: boolean
-          - type: 'null'
+            - type: boolean
+            - type: 'null'
           title: Is Active
       type: object
       title: CategoryUpdate
+    CouponCreate:
+      properties:
+        code:
+          type: string
+          maxLength: 50
+          minLength: 1
+          title: Code
+        description:
+          anyOf:
+            - type: string
+              maxLength: 255
+            - type: 'null'
+          title: Description
+        discount_type:
+          $ref: '#/components/schemas/CouponDiscountType'
+        discount_value:
+          anyOf:
+            - type: number
+              exclusiveMinimum: 0
+            - type: string
+          title: Discount Value
+        min_purchase:
+          anyOf:
+            - type: number
+              minimum: 0
+            - type: string
+          title: Min Purchase
+          default: '0.00'
+        max_uses:
+          anyOf:
+            - type: integer
+              exclusiveMinimum: 0
+            - type: 'null'
+          title: Max Uses
+        start_date:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Start Date
+        end_date:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: End Date
+        is_active:
+          type: boolean
+          title: Is Active
+          default: true
+      type: object
+      required:
+        - code
+        - discount_type
+        - discount_value
+      title: CouponCreate
+    CouponDiscountType:
+      type: string
+      enum:
+        - PERCENTAGE
+        - FIXED
+      title: CouponDiscountType
+    CouponResponse:
+      properties:
+        code:
+          type: string
+          maxLength: 50
+          minLength: 1
+          title: Code
+        description:
+          anyOf:
+            - type: string
+              maxLength: 255
+            - type: 'null'
+          title: Description
+        discount_type:
+          $ref: '#/components/schemas/CouponDiscountType'
+        discount_value:
+          type: string
+          title: Discount Value
+        min_purchase:
+          type: string
+          title: Min Purchase
+          default: '0.00'
+        max_uses:
+          anyOf:
+            - type: integer
+              exclusiveMinimum: 0
+            - type: 'null'
+          title: Max Uses
+        start_date:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Start Date
+        end_date:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: End Date
+        is_active:
+          type: boolean
+          title: Is Active
+          default: true
+        id:
+          type: integer
+          title: Id
+        used_count:
+          type: integer
+          title: Used Count
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+        - code
+        - discount_type
+        - discount_value
+        - id
+        - used_count
+        - created_at
+      title: CouponResponse
+    CouponUpdate:
+      properties:
+        code:
+          anyOf:
+            - type: string
+              maxLength: 50
+              minLength: 1
+            - type: 'null'
+          title: Code
+        description:
+          anyOf:
+            - type: string
+              maxLength: 255
+            - type: 'null'
+          title: Description
+        discount_type:
+          anyOf:
+            - $ref: '#/components/schemas/CouponDiscountType'
+            - type: 'null'
+        discount_value:
+          anyOf:
+            - type: number
+              exclusiveMinimum: 0
+            - type: string
+            - type: 'null'
+          title: Discount Value
+        min_purchase:
+          anyOf:
+            - type: number
+              minimum: 0
+            - type: string
+            - type: 'null'
+          title: Min Purchase
+        max_uses:
+          anyOf:
+            - type: integer
+              exclusiveMinimum: 0
+            - type: 'null'
+          title: Max Uses
+        start_date:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Start Date
+        end_date:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: End Date
+        is_active:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: Is Active
+      type: object
+      title: CouponUpdate
+    CouponValidationRequest:
+      properties:
+        code:
+          type: string
+          maxLength: 50
+          minLength: 1
+          title: Code
+        purchase_amount:
+          anyOf:
+            - type: number
+              exclusiveMinimum: 0
+            - type: string
+          title: Purchase Amount
+      type: object
+      required:
+        - code
+        - purchase_amount
+      title: CouponValidationRequest
+    CouponValidationResponse:
+      properties:
+        valid:
+          type: boolean
+          title: Valid
+        message:
+          type: string
+          title: Message
+        coupon_id:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Coupon Id
+        discount:
+          type: string
+          title: Discount
+          default: '0.00'
+      type: object
+      required:
+        - valid
+        - message
+      title: CouponValidationResponse
     EventCreate:
       properties:
         title:
@@ -1727,23 +2612,23 @@ components:
           title: Title
         description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Description
         event_type:
-          "$ref": "#/components/schemas/EventType"
+          $ref: '#/components/schemas/EventType'
           default: TOURNAMENT
         game_name:
           anyOf:
-          - type: string
-            maxLength: 100
-          - type: 'null'
+            - type: string
+              maxLength: 100
+            - type: 'null'
           title: Game Name
         image_url:
           anyOf:
-          - type: string
-            maxLength: 500
-          - type: 'null'
+            - type: string
+              maxLength: 500
+            - type: 'null'
           title: Image Url
         location:
           type: string
@@ -1756,9 +2641,9 @@ components:
           title: Event Date
         end_date:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: End Date
         max_participants:
           type: integer
@@ -1766,22 +2651,22 @@ components:
           title: Max Participants
         entry_fee:
           anyOf:
-          - type: number
-            minimum: 0
-          - type: string
+            - type: number
+              minimum: 0
+            - type: string
           title: Entry Fee
           default: '0.00'
         prize_description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Prize Description
       type: object
       required:
-      - title
-      - location
-      - event_date
-      - max_participants
+        - title
+        - location
+        - event_date
+        - max_participants
       title: EventCreate
     EventResponse:
       properties:
@@ -1792,23 +2677,23 @@ components:
           title: Title
         description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Description
         event_type:
-          "$ref": "#/components/schemas/EventType"
+          $ref: '#/components/schemas/EventType'
           default: TOURNAMENT
         game_name:
           anyOf:
-          - type: string
-            maxLength: 100
-          - type: 'null'
+            - type: string
+              maxLength: 100
+            - type: 'null'
           title: Game Name
         image_url:
           anyOf:
-          - type: string
-            maxLength: 500
-          - type: 'null'
+            - type: string
+              maxLength: 500
+            - type: 'null'
           title: Image Url
         location:
           type: string
@@ -1821,9 +2706,9 @@ components:
           title: Event Date
         end_date:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: End Date
         max_participants:
           type: integer
@@ -1835,135 +2720,166 @@ components:
           default: '0.00'
         prize_description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Prize Description
         id:
           type: integer
           title: Id
         status:
-          "$ref": "#/components/schemas/EventStatus"
+          $ref: '#/components/schemas/EventStatus'
         created_by:
           type: integer
           title: Created By
         created_at:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Created At
         updated_at:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Updated At
       type: object
       required:
-      - title
-      - location
-      - event_date
-      - max_participants
-      - id
-      - status
-      - created_by
+        - title
+        - location
+        - event_date
+        - max_participants
+        - id
+        - status
+        - created_by
       title: EventResponse
     EventStatus:
       type: string
       enum:
-      - DRAFT
-      - PUBLISHED
-      - FULL
-      - CANCELLED
-      - COMPLETED
+        - DRAFT
+        - PUBLISHED
+        - FULL
+        - CANCELLED
+        - COMPLETED
       title: EventStatus
     EventType:
       type: string
       enum:
-      - TOURNAMENT
-      - RELEASE
-      - CASUAL
-      - WORKSHOP
-      - SPECIAL
+        - TOURNAMENT
+        - RELEASE
+        - CASUAL
+        - WORKSHOP
+        - SPECIAL
       title: EventType
     EventUpdate:
       properties:
         title:
           anyOf:
-          - type: string
-            maxLength: 180
-            minLength: 2
-          - type: 'null'
+            - type: string
+              maxLength: 180
+              minLength: 2
+            - type: 'null'
           title: Title
         description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Description
         event_type:
           anyOf:
-          - "$ref": "#/components/schemas/EventType"
-          - type: 'null'
+            - $ref: '#/components/schemas/EventType'
+            - type: 'null'
         game_name:
           anyOf:
-          - type: string
-            maxLength: 100
-          - type: 'null'
+            - type: string
+              maxLength: 100
+            - type: 'null'
           title: Game Name
         image_url:
           anyOf:
-          - type: string
-            maxLength: 500
-          - type: 'null'
+            - type: string
+              maxLength: 500
+            - type: 'null'
           title: Image Url
         location:
           anyOf:
-          - type: string
-            maxLength: 220
-            minLength: 1
-          - type: 'null'
+            - type: string
+              maxLength: 220
+              minLength: 1
+            - type: 'null'
           title: Location
         event_date:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Event Date
         end_date:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: End Date
         max_participants:
           anyOf:
-          - type: integer
-            exclusiveMinimum: 0
-          - type: 'null'
+            - type: integer
+              exclusiveMinimum: 0
+            - type: 'null'
           title: Max Participants
         entry_fee:
           anyOf:
-          - type: number
-            minimum: 0
-          - type: string
-          - type: 'null'
+            - type: number
+              minimum: 0
+            - type: string
+            - type: 'null'
           title: Entry Fee
         prize_description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Prize Description
         status:
           anyOf:
-          - "$ref": "#/components/schemas/EventStatus"
-          - type: 'null'
+            - $ref: '#/components/schemas/EventStatus'
+            - type: 'null'
       type: object
       title: EventUpdate
+    FavoriteCreate:
+      properties:
+        product_id:
+          type: integer
+          title: Product Id
+      type: object
+      required:
+        - product_id
+      title: FavoriteCreate
+    FavoriteResponse:
+      properties:
+        id:
+          type: integer
+          title: Id
+        user_id:
+          type: integer
+          title: User Id
+        product_id:
+          type: integer
+          title: Product Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+        - id
+        - user_id
+        - product_id
+        - created_at
+      title: FavoriteResponse
     HTTPValidationError:
       properties:
         detail:
           items:
-            "$ref": "#/components/schemas/ValidationError"
+            $ref: '#/components/schemas/ValidationError'
           type: array
           title: Detail
       type: object
@@ -1972,7 +2888,7 @@ components:
       properties:
         items:
           items:
-            "$ref": "#/components/schemas/OrderItemCreate"
+            $ref: '#/components/schemas/OrderItemCreate'
           type: array
           minItems: 1
           title: Items
@@ -2011,15 +2927,22 @@ components:
           maxLength: 100
           title: Country
           default: España
+        coupon_code:
+          anyOf:
+            - type: string
+              maxLength: 50
+              minLength: 1
+            - type: 'null'
+          title: Coupon Code
       type: object
       required:
-      - items
-      - recipient_name
-      - phone
-      - street
-      - city
-      - postal_code
-      - province
+        - items
+        - recipient_name
+        - phone
+        - street
+        - city
+        - postal_code
+        - province
       title: OrderCreate
     OrderItemCreate:
       properties:
@@ -2033,8 +2956,8 @@ components:
           title: Quantity
       type: object
       required:
-      - product_id
-      - quantity
+        - product_id
+        - quantity
       title: OrderItemCreate
     OrderItemResponse:
       properties:
@@ -2064,14 +2987,14 @@ components:
           title: Subtotal
       type: object
       required:
-      - id
-      - order_id
-      - product_id
-      - product_name
-      - product_sku
-      - unit_price
-      - quantity
-      - subtotal
+        - id
+        - order_id
+        - product_id
+        - product_name
+        - product_sku
+        - unit_price
+        - quantity
+        - subtotal
       title: OrderItemResponse
     OrderResponse:
       properties:
@@ -2086,8 +3009,8 @@ components:
           title: User Id
         coupon_id:
           anyOf:
-          - type: integer
-          - type: 'null'
+            - type: integer
+            - type: 'null'
           title: Coupon Id
         recipient_name:
           type: string
@@ -2123,60 +3046,60 @@ components:
           type: string
           title: Total
         status:
-          "$ref": "#/components/schemas/OrderStatus"
+          $ref: '#/components/schemas/OrderStatus'
         items:
           items:
-            "$ref": "#/components/schemas/OrderItemResponse"
+            $ref: '#/components/schemas/OrderItemResponse'
           type: array
           title: Items
         created_at:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Created At
         updated_at:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Updated At
       type: object
       required:
-      - id
-      - order_number
-      - user_id
-      - recipient_name
-      - phone
-      - street
-      - city
-      - postal_code
-      - province
-      - country
-      - subtotal
-      - discount
-      - shipping_cost
-      - total
-      - status
-      - items
+        - id
+        - order_number
+        - user_id
+        - recipient_name
+        - phone
+        - street
+        - city
+        - postal_code
+        - province
+        - country
+        - subtotal
+        - discount
+        - shipping_cost
+        - total
+        - status
+        - items
       title: OrderResponse
     OrderStatus:
       type: string
       enum:
-      - PENDING
-      - CONFIRMED
-      - PREPARING
-      - SHIPPED
-      - DELIVERED
-      - CANCELLED
+        - PENDING
+        - CONFIRMED
+        - PREPARING
+        - SHIPPED
+        - DELIVERED
+        - CANCELLED
       title: OrderStatus
     OrderUpdate:
       properties:
         status:
-          "$ref": "#/components/schemas/OrderStatus"
+          $ref: '#/components/schemas/OrderStatus'
       type: object
       required:
-      - status
+        - status
       title: OrderUpdate
     PaymentCreate:
       properties:
@@ -2185,18 +3108,18 @@ components:
           exclusiveMinimum: 0
           title: Order Id
         payment_method:
-          "$ref": "#/components/schemas/PaymentMethod"
+          $ref: '#/components/schemas/PaymentMethod'
           default: SIMULATED
       type: object
       required:
-      - order_id
+        - order_id
       title: PaymentCreate
     PaymentMethod:
       type: string
       enum:
-      - CARD
-      - PAYPAL
-      - SIMULATED
+        - CARD
+        - PAYPAL
+        - SIMULATED
       title: PaymentMethod
     PaymentResponse:
       properties:
@@ -2207,46 +3130,46 @@ components:
           type: integer
           title: Order Id
         payment_method:
-          "$ref": "#/components/schemas/PaymentMethod"
+          $ref: '#/components/schemas/PaymentMethod'
         amount:
           type: string
           title: Amount
         status:
-          "$ref": "#/components/schemas/PaymentStatus"
+          $ref: '#/components/schemas/PaymentStatus'
         transaction_reference:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Transaction Reference
         created_at:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Created At
       type: object
       required:
-      - id
-      - order_id
-      - payment_method
-      - amount
-      - status
+        - id
+        - order_id
+        - payment_method
+        - amount
+        - status
       title: PaymentResponse
     PaymentStatus:
       type: string
       enum:
-      - PENDING
-      - APPROVED
-      - REJECTED
-      - REFUNDED
+        - PENDING
+        - APPROVED
+        - REJECTED
+        - REFUNDED
       title: PaymentStatus
     PaymentUpdate:
       properties:
         status:
-          "$ref": "#/components/schemas/PaymentStatus"
+          $ref: '#/components/schemas/PaymentStatus'
       type: object
       required:
-      - status
+        - status
       title: PaymentUpdate
     ProductCreate:
       properties:
@@ -2266,14 +3189,14 @@ components:
           title: Sku
         description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Description
         price:
           anyOf:
-          - type: number
-            minimum: 0
-          - type: string
+            - type: number
+              minimum: 0
+            - type: string
           title: Price
         stock:
           type: integer
@@ -2281,7 +3204,7 @@ components:
           title: Stock
           default: 0
         status:
-          "$ref": "#/components/schemas/ProductStatus"
+          $ref: '#/components/schemas/ProductStatus'
           default: ACTIVE
         is_featured:
           type: boolean
@@ -2293,10 +3216,10 @@ components:
           default: false
       type: object
       required:
-      - category_id
-      - name
-      - sku
-      - price
+        - category_id
+        - name
+        - sku
+        - price
       title: ProductCreate
     ProductImageCreate:
       properties:
@@ -2316,7 +3239,7 @@ components:
           default: 0
       type: object
       required:
-      - image_url
+        - image_url
       title: ProductImageCreate
     ProductImageResponse:
       properties:
@@ -2342,35 +3265,35 @@ components:
           title: Product Id
         created_at:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Created At
       type: object
       required:
-      - image_url
-      - id
-      - product_id
+        - image_url
+        - id
+        - product_id
       title: ProductImageResponse
     ProductImageUpdate:
       properties:
         image_url:
           anyOf:
-          - type: string
-            maxLength: 500
-            minLength: 1
-          - type: 'null'
+            - type: string
+              maxLength: 500
+              minLength: 1
+            - type: 'null'
           title: Image Url
         is_main:
           anyOf:
-          - type: boolean
-          - type: 'null'
+            - type: boolean
+            - type: 'null'
           title: Is Main
         position:
           anyOf:
-          - type: integer
-            minimum: 0
-          - type: 'null'
+            - type: integer
+              minimum: 0
+            - type: 'null'
           title: Position
       type: object
       title: ProductImageUpdate
@@ -2392,8 +3315,8 @@ components:
           title: Sku
         description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Description
         price:
           type: string
@@ -2404,7 +3327,7 @@ components:
           title: Stock
           default: 0
         status:
-          "$ref": "#/components/schemas/ProductStatus"
+          $ref: '#/components/schemas/ProductStatus'
           default: ACTIVE
         is_featured:
           type: boolean
@@ -2419,84 +3342,84 @@ components:
           title: Id
         created_at:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Created At
         updated_at:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Updated At
       type: object
       required:
-      - category_id
-      - name
-      - sku
-      - price
-      - id
+        - category_id
+        - name
+        - sku
+        - price
+        - id
       title: ProductResponse
     ProductStatus:
       type: string
       enum:
-      - ACTIVE
-      - INACTIVE
-      - OUT_OF_STOCK
+        - ACTIVE
+        - INACTIVE
+        - OUT_OF_STOCK
       title: ProductStatus
     ProductUpdate:
       properties:
         category_id:
           anyOf:
-          - type: integer
-            exclusiveMinimum: 0
-          - type: 'null'
+            - type: integer
+              exclusiveMinimum: 0
+            - type: 'null'
           title: Category Id
         name:
           anyOf:
-          - type: string
-            maxLength: 180
-            minLength: 2
-          - type: 'null'
+            - type: string
+              maxLength: 180
+              minLength: 2
+            - type: 'null'
           title: Name
         sku:
           anyOf:
-          - type: string
-            maxLength: 80
-            minLength: 1
-          - type: 'null'
+            - type: string
+              maxLength: 80
+              minLength: 1
+            - type: 'null'
           title: Sku
         description:
           anyOf:
-          - type: string
-          - type: 'null'
+            - type: string
+            - type: 'null'
           title: Description
         price:
           anyOf:
-          - type: number
-            minimum: 0
-          - type: string
-          - type: 'null'
+            - type: number
+              minimum: 0
+            - type: string
+            - type: 'null'
           title: Price
         stock:
           anyOf:
-          - type: integer
-            minimum: 0
-          - type: 'null'
+            - type: integer
+              minimum: 0
+            - type: 'null'
           title: Stock
         status:
           anyOf:
-          - "$ref": "#/components/schemas/ProductStatus"
-          - type: 'null'
+            - $ref: '#/components/schemas/ProductStatus'
+            - type: 'null'
         is_featured:
           anyOf:
-          - type: boolean
-          - type: 'null'
+            - type: boolean
+            - type: 'null'
           title: Is Featured
         is_new:
           anyOf:
-          - type: boolean
-          - type: 'null'
+            - type: boolean
+            - type: 'null'
           title: Is New
       type: object
       title: ProductUpdate
@@ -2509,9 +3432,9 @@ components:
           title: First Name
         last_name:
           anyOf:
-          - type: string
-            maxLength: 120
-          - type: 'null'
+            - type: string
+              maxLength: 120
+            - type: 'null'
           title: Last Name
         email:
           type: string
@@ -2520,15 +3443,15 @@ components:
           title: Email
         phone:
           anyOf:
-          - type: string
-            maxLength: 25
-          - type: 'null'
+            - type: string
+              maxLength: 25
+            - type: 'null'
           title: Phone
         avatar_url:
           anyOf:
-          - type: string
-            maxLength: 500
-          - type: 'null'
+            - type: string
+              maxLength: 500
+            - type: 'null'
           title: Avatar Url
         password:
           type: string
@@ -2537,9 +3460,9 @@ components:
           title: Password
       type: object
       required:
-      - first_name
-      - email
-      - password
+        - first_name
+        - email
+        - password
       title: UserCreate
     UserPasswordChange:
       properties:
@@ -2553,42 +3476,42 @@ components:
           title: New Password
       type: object
       required:
-      - current_password
-      - new_password
+        - current_password
+        - new_password
       title: UserPasswordChange
     UserProfileUpdate:
       properties:
         first_name:
           anyOf:
-          - type: string
-            maxLength: 80
-            minLength: 2
-          - type: 'null'
+            - type: string
+              maxLength: 80
+              minLength: 2
+            - type: 'null'
           title: First Name
         last_name:
           anyOf:
-          - type: string
-            maxLength: 120
-          - type: 'null'
+            - type: string
+              maxLength: 120
+            - type: 'null'
           title: Last Name
         email:
           anyOf:
-          - type: string
-            maxLength: 190
-            minLength: 5
-          - type: 'null'
+            - type: string
+              maxLength: 190
+              minLength: 5
+            - type: 'null'
           title: Email
         phone:
           anyOf:
-          - type: string
-            maxLength: 25
-          - type: 'null'
+            - type: string
+              maxLength: 25
+            - type: 'null'
           title: Phone
         avatar_url:
           anyOf:
-          - type: string
-            maxLength: 500
-          - type: 'null'
+            - type: string
+              maxLength: 500
+            - type: 'null'
           title: Avatar Url
       type: object
       title: UserProfileUpdate
@@ -2601,9 +3524,9 @@ components:
           title: First Name
         last_name:
           anyOf:
-          - type: string
-            maxLength: 120
-          - type: 'null'
+            - type: string
+              maxLength: 120
+            - type: 'null'
           title: Last Name
         email:
           type: string
@@ -2612,105 +3535,105 @@ components:
           title: Email
         phone:
           anyOf:
-          - type: string
-            maxLength: 25
-          - type: 'null'
+            - type: string
+              maxLength: 25
+            - type: 'null'
           title: Phone
         avatar_url:
           anyOf:
-          - type: string
-            maxLength: 500
-          - type: 'null'
+            - type: string
+              maxLength: 500
+            - type: 'null'
           title: Avatar Url
         id:
           type: integer
           title: Id
         role:
-          "$ref": "#/components/schemas/UserRole"
+          $ref: '#/components/schemas/UserRole'
         status:
-          "$ref": "#/components/schemas/UserStatus"
+          $ref: '#/components/schemas/UserStatus'
         created_at:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Created At
         updated_at:
           anyOf:
-          - type: string
-            format: date-time
-          - type: 'null'
+            - type: string
+              format: date-time
+            - type: 'null'
           title: Updated At
       type: object
       required:
-      - first_name
-      - email
-      - id
-      - role
-      - status
+        - first_name
+        - email
+        - id
+        - role
+        - status
       title: UserResponse
     UserRole:
       type: string
       enum:
-      - CUSTOMER
-      - ADMIN
+        - CUSTOMER
+        - ADMIN
       title: UserRole
     UserStatus:
       type: string
       enum:
-      - ACTIVE
-      - INACTIVE
-      - BLOCKED
+        - ACTIVE
+        - INACTIVE
+        - BLOCKED
       title: UserStatus
     UserUpdate:
       properties:
         first_name:
           anyOf:
-          - type: string
-            maxLength: 80
-            minLength: 2
-          - type: 'null'
+            - type: string
+              maxLength: 80
+              minLength: 2
+            - type: 'null'
           title: First Name
         last_name:
           anyOf:
-          - type: string
-            maxLength: 120
-          - type: 'null'
+            - type: string
+              maxLength: 120
+            - type: 'null'
           title: Last Name
         email:
           anyOf:
-          - type: string
-            maxLength: 190
-            minLength: 5
-          - type: 'null'
+            - type: string
+              maxLength: 190
+              minLength: 5
+            - type: 'null'
           title: Email
         password:
           anyOf:
-          - type: string
-            maxLength: 128
-            minLength: 8
-          - type: 'null'
+            - type: string
+              maxLength: 128
+              minLength: 8
+            - type: 'null'
           title: Password
         phone:
           anyOf:
-          - type: string
-            maxLength: 25
-          - type: 'null'
+            - type: string
+              maxLength: 25
+            - type: 'null'
           title: Phone
         avatar_url:
           anyOf:
-          - type: string
-            maxLength: 500
-          - type: 'null'
+            - type: string
+              maxLength: 500
+            - type: 'null'
           title: Avatar Url
         role:
           anyOf:
-          - "$ref": "#/components/schemas/UserRole"
-          - type: 'null'
+            - $ref: '#/components/schemas/UserRole'
+            - type: 'null'
         status:
           anyOf:
-          - "$ref": "#/components/schemas/UserStatus"
-          - type: 'null'
+            - $ref: '#/components/schemas/UserStatus'
+            - type: 'null'
       type: object
       title: UserUpdate
     ValidationError:
@@ -2718,8 +3641,8 @@ components:
         loc:
           items:
             anyOf:
-            - type: string
-            - type: integer
+              - type: string
+              - type: integer
           type: array
           title: Location
         msg:
@@ -2735,9 +3658,9 @@ components:
           title: Context
       type: object
       required:
-      - loc
-      - msg
-      - type
+        - loc
+        - msg
+        - type
       title: ValidationError
   securitySchemes:
     OAuth2PasswordBearer:
@@ -2745,4 +3668,4 @@ components:
       flows:
         password:
           scopes: {}
-          tokenUrl: "/api/v1/auth/login"
+          tokenUrl: /api/v1/auth/login
